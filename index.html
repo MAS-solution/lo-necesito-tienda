@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lo necesito. · Tienda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#E5178A;--ac2:#FDE3F1;--ink:#151515;--sub:#666;--bg:#fff;--card:#fff;--line:#eee;--ok:#1f9d55}
+body.t-madre{--ac:#C2185B;--ac2:#FCE4EC;--bg:#FFF7FB}
+body.t-black{--ac:#111;--ac2:#e9e9e9;--bg:#f4f4f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;transition:background .3s}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.promo{background:var(--ac);color:#fff;text-align:center;padding:9px 12px;font-weight:600;font-size:15px}
+.promo[hidden]{display:none}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:14px}
+.logo{font:900 30px Nunito,sans-serif;letter-spacing:-.02em;color:var(--ac)}
+.logo span{color:var(--ac)}
+.carrito-btn{position:relative;display:flex;align-items:center;gap:8px;border:2px solid var(--ac);color:var(--ac);background:transparent;border-radius:99px;padding:8px 16px;font-weight:600}
+.carrito-btn b{background:var(--ac);color:#fff;border-radius:99px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
+.hero{padding:42px 0 18px}
+.hero{padding:34px 0 10px}
+.hero .lema{display:inline-block;background:var(--ac2);color:var(--ac);font:800 14px Nunito,sans-serif;padding:6px 14px;border-radius:99px;margin-bottom:14px}
+.hero h1{font:900 clamp(36px,5.4vw,60px)/1.02 Nunito,sans-serif;letter-spacing:-.025em;margin:0}
+.hero h1 i{font-style:normal;color:var(--ac)}
+.hero p{color:var(--sub);margin:12px 0 0;max-width:36em}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:24px 0 18px}
+.filtros button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;color:var(--sub)}
+.filtros button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.filtros input{margin-left:auto;border:1.5px solid var(--line);border-radius:99px;padding:9px 16px;font:inherit;min-width:220px;background:var(--card)}
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;padding-bottom:60px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.foto{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;background:#f6f6f6!important}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.chip{position:absolute;top:12px;left:12px;background:var(--ac);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px}
+.chip.gris{background:#8a817a}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info h3{margin:0;font-size:17px}
+.info .cat{font-size:13px;color:var(--sub)}
+.precio{font-size:20px;font-weight:700;margin-top:4px}
+.precio s{font-size:15px;color:var(--sub);font-weight:500;margin-right:6px}
+.stock{font-size:13px;color:var(--sub)}
+.stock.poco{color:var(--ac);font-weight:600}
+.agregar{margin-top:auto;border:0;background:var(--ac);color:#fff;border-radius:12px;padding:11px;font-weight:700}
+.agregar:disabled{background:#cfc6bd;cursor:not-allowed}
+/* carrito */
+.velo{position:fixed;inset:0;background:rgba(30,24,20,.4);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.velo.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.panel.on{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.ph h2{margin:0;font:900 26px Nunito,sans-serif;letter-spacing:-.02em}
+.x{border:0;background:transparent;font-size:28px;line-height:1}
+.pb{flex:1;overflow:auto;padding:16px 20px}
+.reserva{background:var(--ac2);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.reserva b{font-variant-numeric:tabular-nums}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .mini{background:#f6f6f6!important;width:54px;height:54px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center}
+.item .mini{overflow:hidden}.item .mini img{width:100%;height:100%;object-fit:cover}
+.item .n{flex:1;font-weight:600;font-size:15px}
+.item .n small{display:block;color:var(--sub);font-weight:500}
+.cant{display:flex;align-items:center;gap:6px}
+.cant button{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.vacio{color:var(--sub);text-align:center;padding:40px 0}
+.pf{border-top:1px solid var(--line);padding:16px 20px;background:var(--card)}
+.f{margin-bottom:12px}
+.f label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.f input,.f select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg)}
+.opc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opc label{border:1.5px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-weight:600;font-size:14px;cursor:pointer;margin:0;background:var(--bg)}
+.opc input{display:none}
+.opc input:checked+label{border-color:var(--ink);background:var(--ink);color:#fff}
+.tot{display:flex;justify-content:space-between;font-size:15px;margin:4px 0;color:var(--sub)}
+.tot.big{font-size:20px;font-weight:800;color:var(--ink);margin-top:8px}
+.enviar{width:100%;border:0;background:var(--ok);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:17px;margin-top:10px}
+.err{color:#b4472a;font-weight:600;font-size:14px;min-height:20px}
+.demo{position:fixed;left:14px;bottom:14px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.08);max-width:280px}
+.demo b{display:block;margin-bottom:6px}
+.demo button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px;margin:2px 2px 0 0;font-size:12px}
+footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--sub);font-size:14px;text-align:center}
+footer b{color:var(--ac);font-family:Nunito,sans-serif;font-weight:900}
+@media(max-width:600px){.filtros input{margin-left:0;width:100%}.demo{display:none}.grilla{grid-template-columns:1fr 1fr;gap:12px}.info{padding:10px 11px 12px}.info h3{font-size:14px;line-height:1.25}.info .cat{font-size:12px}.precio{font-size:16px}.precio s{font-size:12px}.stock{font-size:12px}.agregar{padding:9px 6px;font-size:13px;border-radius:10px}.chip{font-size:11px;top:8px;left:8px}.filtros button{padding:7px 13px;font-size:14px}.hero h1{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="promo" id="promo" hidden></div>
+<header><div class="wrap">
+  <div class="logo">lo necesito<span>.</span></div>
+  <button class="carrito-btn" onclick="abrir()">Mi carrito <b id="nCarrito">0</b></button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="lema">Marroquinería y más ♥</span>
+    <h1>No lo quiero,<br><i>LO NECESITO.</i></h1>
+    <p>Mochilas, carteras, billeteras, cartucheras y más. Elegí, armá tu carrito y mandanos el pedido por WhatsApp. Retiro en Villa de Soto o envío.</p>
+  </section>
+  <div class="filtros" id="filtros"></div>
+  <div class="grilla" id="grilla"></div>
+</main>
+<footer><b>lo necesito.</b> · Marroquinería y más · Villa de Soto, Córdoba · Muestra de tienda</footer>
+
+<div class="velo" id="velo" onclick="cerrar()"></div>
+<aside class="panel" id="panel" aria-label="Carrito">
+  <div class="ph"><h2>Tu carrito</h2><button class="x" onclick="cerrar()" aria-label="Cerrar">×</button></div>
+  <div class="pb" id="pb"></div>
+  <div class="pf" id="pf">
+    <div class="f"><label for="nom">Tu nombre</label><input id="nom" autocomplete="name"></div>
+    <div class="f"><label>Entrega</label><div class="opc" style="grid-template-columns:1fr 1fr">
+      <input type="radio" name="ent" id="e1" value="Retiro en Villa de Soto" checked onchange="pintarTotales()"><label for="e1">Retiro</label>
+      <input type="radio" name="ent" id="e2" value="Envío" onchange="pintarTotales()"><label for="e2">Envío</label></div></div>
+    <div class="f"><label>Forma de pago</label><div class="opc">
+      <input type="radio" name="pago" id="p1" value="Efectivo" checked onchange="pintarTotales()"><label for="p1">Efectivo</label>
+      <input type="radio" name="pago" id="p2" value="Transferencia" onchange="pintarTotales()"><label for="p2">Transferencia</label>
+      <input type="radio" name="pago" id="p3" value="Tarjeta" onchange="pintarTotales()"><label for="p3">Tarjeta</label></div></div>
+    <div class="f" id="fTarjeta" hidden><label for="cuotas">Tarjeta y cuotas</label><select id="cuotas" onchange="pintarTotales()"></select></div>
+    <div id="totales"></div>
+    <div class="err" id="err"></div>
+    <button class="enviar" onclick="enviar()">Enviar pedido por WhatsApp</button>
+  </div>
+</aside>
+
+<div class="demo" id="demo"><b>Muestra: probá la tienda</b>
+  Promoción activa:
+  <div><button onclick="ponerPromo(null)">Ninguna</button><button onclick="ponerPromo('madre')">Día de la Madre</button><button onclick="ponerPromo('black')">Black Friday</button></div>
+  <div style="margin-top:6px">Abrí esta página en otra pestaña: lo que está en tu carrito aparece reservado allá.</div>
+</div>
+
+<script>
+/* ===== CONFIGURACIÓN (en la versión real, esto lo carga ella desde su panel) ===== */
+const TIENDA={whatsapp:'5493510000000',reservaMin:20,envio:3500};
+const CATS=['Todo','Mochilas','Carteras','Billeteras','Cartucheras','Portacosméticos'];
+const PRODUCTOS=[
+ {id:1,n:'Mochila matera',cat:'Mochilas',p:38900,st:4,img:'ig-00'},
+ {id:2,n:'Mochila urbana cuero eco',cat:'Mochilas',p:42500,st:3,img:'ig-04'},
+ {id:3,n:'Bandolera beige',cat:'Carteras',p:27900,st:2,img:'ig-02'},
+ {id:4,n:'Riñonera verde oliva',cat:'Carteras',p:24900,st:5,img:'ig-03'},
+ {id:5,n:'Cartera Ciao Bella',cat:'Carteras',p:46500,st:1,img:'ig-05'},
+ {id:6,n:'Cartera taupe doble cierre',cat:'Carteras',p:33900,st:2,img:'ig-11'},
+ {id:7,n:'Cartera con solapa',cat:'Carteras',p:36500,st:3,img:'ig-14'},
+ {id:8,n:'Billetera con hebilla',cat:'Billeteras',p:18700,st:6,img:'ig-07'},
+ {id:9,n:'Billetera con broche',cat:'Billeteras',p:19900,st:4,img:'ig-06'},
+ {id:10,n:'Billetera doble cierre',cat:'Billeteras',p:21900,st:2,img:'ig-08'},
+ {id:11,n:'Cartuchera organizadora',cat:'Cartucheras',p:15800,st:8,img:'ig-01'},
+ {id:12,n:'Portacosméticos de cuero',cat:'Portacosméticos',p:13500,st:4,img:'ig-09'},
+ {id:13,n:'Set portacosméticos rayado',cat:'Portacosméticos',p:16900,st:5,img:'ig-10'},
+ {id:14,n:'Neceser trío',cat:'Portacosméticos',p:14900,st:3,img:'ig-13'}
+];
+/* recargo por tarjeta y cuotas (ella lo configura) */
+const TARJETAS=[
+ {t:'Visa / Master · 1 pago',r:0.10},{t:'Visa / Master · 3 cuotas',r:0.22,c:3},{t:'Visa / Master · 6 cuotas',r:0.38,c:6},
+ {t:'Naranja · 1 pago',r:0.12},{t:'Naranja · 3 cuotas',r:0.25,c:3}
+];
+/* promociones por fecha: se activan solas entre desde/hasta */
+const PROMOS={
+ madre:{tema:'t-madre',texto:'Día de la Madre: 15% OFF en carteras y billeteras',cats:['Carteras','Billeteras'],desc:.15,desde:'10-01',hasta:'10-19'},
+ black:{tema:'t-black',texto:'BLACK FRIDAY: 20% OFF en toda la tienda',cats:null,desc:.20,desde:'11-27',hasta:'11-30'}
+};
+
+/* ===== estado ===== */
+const $=id=>document.getElementById(id);
+const $$=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Math.round(n));
+const MI=sessionStorage.miId||(sessionStorage.miId=Math.random().toString(36).slice(2));
+let cat='Todo',busca='',PROMO=null;
+const svgBolso=c=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||'#bbb'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`;
+
+/* Reservas compartidas entre pestañas (en la real, en la base de datos): {pid: [{quien,cant,vence}]} */
+function reservas(){try{return JSON.parse(localStorage.resLN||'{}')}catch(e){return{}}}
+function guardarRes(r){localStorage.resLN=JSON.stringify(r)}
+function limpiar(){const r=reservas(),ahora=Date.now();let cambio=false;
+  for(const k in r){const v=r[k].filter(x=>x.vence>ahora);if(v.length!==r[k].length){cambio=true}r[k]=v;if(!v.length)delete r[k]}
+  if(cambio)guardarRes(r);return r}
+function reservadoPorOtros(pid){return (limpiar()[pid]||[]).filter(x=>x.quien!==MI).reduce((a,x)=>a+x.cant,0)}
+function miCarrito(){const r=limpiar(),c={};for(const k in r)for(const x of r[k])if(x.quien===MI)c[k]=x;return c}
+function disponible(p){return p.st-reservadoPorOtros(p.id)-((miCarrito()[p.id]||{}).cant||0)}
+function ponerEnCarrito(pid,delta){const r=limpiar(),p=PRODUCTOS.find(x=>x.id===pid),lista=r[pid]||[];
+  let mio=lista.find(x=>x.quien===MI);const libre=p.st-reservadoPorOtros(pid);
+  const nueva=Math.max(0,Math.min(libre,(mio?mio.cant:0)+delta));
+  const vence=Date.now()+TIENDA.reservaMin*60000;
+  /* todo el carrito renueva su vencimiento al tocarlo */
+  for(const k in r)for(const x of r[k])if(x.quien===MI)x.vence=vence;
+  if(mio){mio.cant=nueva;mio.vence=vence}else if(nueva)lista.push(mio={quien:MI,cant:nueva,vence});
+  r[pid]=lista.filter(x=>x.cant>0);if(!r[pid].length)delete r[pid];guardarRes(r);pintar()}
+
+/* ===== precios ===== */
+function precio(p){const d=PROMO&&(!PROMO.cats||PROMO.cats.includes(p.cat))?PROMO.desc:0;return{final:p.p*(1-d),desc:d}}
+function promoPorFecha(){const md=new Date().toISOString().slice(5,10);for(const k in PROMOS){const x=PROMOS[k];if(md>=x.desde&&md<=x.hasta)return k}return null}
+function ponerPromo(k){PROMO=k?PROMOS[k]:null;document.body.className=PROMO?PROMO.tema:'';
+  $('promo').hidden=!PROMO;$('promo').textContent=PROMO?PROMO.texto:'';pintar()}
+
+/* ===== pintar ===== */
+function pintar(){
+  $('filtros').innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';pintar()">${c}</button>`).join('')+`<input placeholder="Buscar…" value="${busca}" oninput="busca=this.value;pintarGrilla()" aria-label="Buscar">`;
+  pintarGrilla();pintarCarrito()}
+function pintarGrilla(){
+  const ps=PRODUCTOS.filter(p=>(cat==='Todo'||p.cat===cat)&&p.n.toLowerCase().includes(busca.toLowerCase()));
+  $('grilla').innerHTML=ps.map(p=>{const d=disponible(p),pr=precio(p),otros=reservadoPorOtros(p.id);
+    return `<div class="prod"><div class="foto"><img src="img/${p.img}.jpg" alt="${p.n}" loading="lazy">${pr.desc?`<span class="chip">-${pr.desc*100}%</span>`:''}${d<=0&&otros?'<span class="chip gris">Reservado</span>':''}</div>
+    <div class="info"><span class="cat">${p.cat}</span><h3>${p.n}</h3>
+    <div class="precio">${pr.desc?`<s>${$$(p.p)}</s>`:''}${$$(pr.final)}</div>
+    <div class="stock ${d>0&&d<=2?'poco':''}">${d>0?(d<=2?`¡Quedan ${d}!`:`${d} disponibles`):(miCarrito()[p.id]?'Ya está en tu carrito':otros?'Alguien lo tiene en su carrito':'Sin stock')}</div>
+    <button class="agregar" ${d<=0?'disabled':''} onclick="ponerEnCarrito(${p.id},1);abrir()">${d>0?'Agregar al carrito':miCarrito()[p.id]?'En tu carrito':'No disponible'}</button></div></div>`}).join('')||'<p style="color:var(--sub)">No encontramos productos.</p>'}
+function subtotal(){const c=miCarrito();let s=0;for(const k in c){const p=PRODUCTOS.find(x=>x.id==k);s+=precio(p).final*c[k].cant}return s}
+function pintarCarrito(){const c=miCarrito(),ks=Object.keys(c);
+  $('nCarrito').textContent=ks.reduce((a,k)=>a+c[k].cant,0);
+  if(!ks.length){$('pb').innerHTML='<div class="vacio">Tu carrito está vacío.</div>';$('pf').hidden=true;return}
+  $('pf').hidden=false;const vence=Math.max(...ks.map(k=>c[k].vence)),seg=Math.max(0,Math.round((vence-Date.now())/1000));
+  $('pb').innerHTML=`<div class="reserva">Te guardamos estos productos por <b>${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')}</b> min. Si no mandás el pedido, vuelven a quedar disponibles.</div>`+
+   ks.map(k=>{const p=PRODUCTOS.find(x=>x.id==k),pr=precio(p);return `<div class="item"><div class="mini"><img src="img/${p.img}.jpg" alt=""></div>
+   <div class="n">${p.n}<small>${$$(pr.final)} c/u</small></div>
+   <div class="cant"><button onclick="ponerEnCarrito(${p.id},-1)" aria-label="Uno menos">−</button><b>${c[k].cant}</b><button onclick="ponerEnCarrito(${p.id},1)" aria-label="Uno más">+</button></div></div>`}).join('');
+  pintarTotales()}
+function pintarTotales(){const pago=document.querySelector('[name=pago]:checked').value,ent=document.querySelector('[name=ent]:checked').value;
+  $('fTarjeta').hidden=pago!=='Tarjeta';
+  if(!$('cuotas').options.length)$('cuotas').innerHTML=TARJETAS.map((t,i)=>`<option value="${i}">${t.t} (+${Math.round(t.r*100)}%)</option>`).join('');
+  const sub=subtotal(),env=ent==='Envío'?TIENDA.envio:0,t=pago==='Tarjeta'?TARJETAS[$('cuotas').value]:null,rec=t?(sub+env)*t.r:0,total=sub+env+rec;
+  $('totales').innerHTML=`<div class="tot"><span>Productos</span><span>${$$(sub)}</span></div>${env?`<div class="tot"><span>Envío</span><span>${$$(env)}</span></div>`:''}${rec?`<div class="tot"><span>Recargo tarjeta</span><span>${$$(rec)}</span></div>`:''}
+  <div class="tot big"><span>Total</span><span>${$$(total)}</span></div>${t&&t.c?`<div class="tot"><span>${t.c} cuotas de</span><span>${$$(total/t.c)}</span></div>`:''}`;
+  return{sub,env,rec,total,pago,ent,t}}
+function enviar(){const nom=$('nom').value.trim();if(!nom){$('err').textContent='Poné tu nombre así sabemos de quién es el pedido.';$('nom').focus();return}
+  $('err').textContent='';const c=miCarrito(),T=pintarTotales();
+  const l=['Hola! Quiero hacer este pedido:',''];
+  for(const k in c){const p=PRODUCTOS.find(x=>x.id==k);l.push(`• ${c[k].cant} x ${p.n} — ${$$(precio(p).final*c[k].cant)}`)}
+  l.push('',`*Total:* ${$$(T.total)}`+(T.t&&T.t.c?` (${T.t.c} cuotas de ${$$(T.total/T.t.c)})`:''),`*Pago:* ${T.pago==='Tarjeta'?T.t.t:T.pago}`,`*Entrega:* ${T.ent}`,`*Nombre:* ${nom}`);
+  if(PROMO)l.push(`*Promo:* ${PROMO.texto}`);
+  window.open('https://wa.me/'+TIENDA.whatsapp+'?text='+encodeURIComponent(l.join('\n')),'_blank','noopener')}
+function abrir(){$('velo').classList.add('on');$('panel').classList.add('on')}
+function cerrar(){$('velo').classList.remove('on');$('panel').classList.remove('on')}
+addEventListener('storage',e=>{if(e.key==='resLN')pintar()});
+setInterval(()=>{pintarCarrito();pintarGrilla()},1000);
+ponerPromo(promoPorFecha());
+</script>
+</body>
+</html>

@@ -4,49 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lo necesito. · Tienda</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Marroquinería y más. Mochilas, carteras, billeteras, cartucheras. Villa de Soto, Córdoba.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ac:#E5178A;--ac2:#FDE3F1;--ink:#151515;--sub:#666;--bg:#fff;--card:#fff;--line:#eee;--ok:#1f9d55}
+:root{--ac:#E5178A;--ac2:#FDE3F1;--ink:#151515;--sub:#666;--bg:#fff;--card:#fff;--line:#eee;--ok:#1f9d55;--mp:#009ee3}
 body.t-madre{--ac:#C2185B;--ac2:#FCE4EC;--bg:#FFF7FB}
 body.t-black{--ac:#111;--ac2:#e9e9e9;--bg:#f4f4f4}
+body.t-navidad{--ac:#C62828;--ac2:#FDECEA;--bg:#FFFBF8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;transition:background .3s}
-button{font:inherit;cursor:pointer}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
 .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
-.promo{background:var(--ac);color:#fff;text-align:center;padding:9px 12px;font-weight:600;font-size:15px}
-.promo[hidden]{display:none}
+.promo,.aviso{background:var(--ac);color:#fff;text-align:center;padding:9px 12px;font-weight:600;font-size:15px}
+.aviso{background:var(--ink)}
 header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:14px}
 .logo{font:900 30px Nunito,sans-serif;letter-spacing:-.02em;color:var(--ac)}
-.logo span{color:var(--ac)}
-.carrito-btn{position:relative;display:flex;align-items:center;gap:8px;border:2px solid var(--ac);color:var(--ac);background:transparent;border-radius:99px;padding:8px 16px;font-weight:600}
+.carrito-btn{display:flex;align-items:center;gap:8px;border:2px solid var(--ac);color:var(--ac);background:transparent;border-radius:99px;padding:8px 16px;font-weight:600}
 .carrito-btn b{background:var(--ac);color:#fff;border-radius:99px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
-.hero{padding:42px 0 18px}
 .hero{padding:34px 0 10px}
 .hero .lema{display:inline-block;background:var(--ac2);color:var(--ac);font:800 14px Nunito,sans-serif;padding:6px 14px;border-radius:99px;margin-bottom:14px}
 .hero h1{font:900 clamp(36px,5.4vw,60px)/1.02 Nunito,sans-serif;letter-spacing:-.025em;margin:0}
 .hero h1 i{font-style:normal;color:var(--ac)}
 .hero p{color:var(--sub);margin:12px 0 0;max-width:36em}
+.medios{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.medios span{border:1.5px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;color:var(--sub);background:var(--card)}
 .filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:24px 0 18px}
 .filtros button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;color:var(--sub)}
 .filtros button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.filtros input{margin-left:auto;border:1.5px solid var(--line);border-radius:99px;padding:9px 16px;font:inherit;min-width:220px;background:var(--card)}
+.filtros input{margin-left:auto;border:1.5px solid var(--line);border-radius:99px;padding:9px 16px;min-width:220px;background:var(--card)}
 .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;padding-bottom:60px}
 .prod{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.foto{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;background:#f6f6f6!important}
+.foto{aspect-ratio:1;position:relative;background:#f6f6f6}
 .foto img{width:100%;height:100%;object-fit:cover;display:block}
 .chip{position:absolute;top:12px;left:12px;background:var(--ac);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px}
 .chip.gris{background:#8a817a}
 .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
 .info h3{margin:0;font-size:17px}
 .info .cat{font-size:13px;color:var(--sub)}
+.info .desc{font-size:13px;color:var(--sub);margin:0}
 .precio{font-size:20px;font-weight:700;margin-top:4px}
 .precio s{font-size:15px;color:var(--sub);font-weight:500;margin-right:6px}
 .stock{font-size:13px;color:var(--sub)}
 .stock.poco{color:var(--ac);font-weight:600}
 .agregar{margin-top:auto;border:0;background:var(--ac);color:#fff;border-radius:12px;padding:11px;font-weight:700}
 .agregar:disabled{background:#cfc6bd;cursor:not-allowed}
+.cargando{color:var(--sub);padding:40px 0;text-align:center;grid-column:1/-1}
 /* carrito */
 .velo{position:fixed;inset:0;background:rgba(30,24,20,.4);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
 .velo.on{opacity:1;pointer-events:auto}
@@ -59,180 +66,417 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .reserva{background:var(--ac2);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
 .reserva b{font-variant-numeric:tabular-nums}
 .item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.item .mini{background:#f6f6f6!important;width:54px;height:54px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center}
-.item .mini{overflow:hidden}.item .mini img{width:100%;height:100%;object-fit:cover}
+.item .mini{background:#f6f6f6;width:54px;height:54px;border-radius:10px;flex:none;overflow:hidden}
+.item .mini img{width:100%;height:100%;object-fit:cover}
 .item .n{flex:1;font-weight:600;font-size:15px}
 .item .n small{display:block;color:var(--sub);font-weight:500}
 .cant{display:flex;align-items:center;gap:6px}
 .cant button{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
 .vacio{color:var(--sub);text-align:center;padding:40px 0}
-.pf{border-top:1px solid var(--line);padding:16px 20px;background:var(--card)}
+.datos{padding-top:16px}
 .f{margin-bottom:12px}
-.f label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
-.f input,.f select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg)}
-.opc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.opc label{border:1.5px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-weight:600;font-size:14px;cursor:pointer;margin:0;background:var(--bg)}
+.f label,.f .lab{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.f textarea{min-height:60px;resize:vertical}
+.opc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opc label{border:1.5px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;font-weight:600;font-size:14px;cursor:pointer;margin:0;background:var(--card)}
+.opc label small{display:block;font-weight:500;font-size:11.5px;color:var(--sub)}
 .opc input{display:none}
 .opc input:checked+label{border-color:var(--ink);background:var(--ink);color:#fff}
-.tot{display:flex;justify-content:space-between;font-size:15px;margin:4px 0;color:var(--sub)}
-.tot.big{font-size:20px;font-weight:800;color:var(--ink);margin-top:8px}
-.enviar{width:100%;border:0;background:var(--ok);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:17px;margin-top:10px}
+.opc input:checked+label small{color:#ddd}
+.pf{border-top:1px solid var(--line);padding:14px 20px;background:var(--card)}
+.tot{display:flex;justify-content:space-between;font-size:15px;margin:3px 0;color:var(--sub)}
+.tot.big{font-size:20px;font-weight:800;color:var(--ink);margin-top:6px}
+.enviar{width:100%;border:0;background:var(--ok);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:17px;margin-top:10px;display:block;text-align:center;text-decoration:none}
+.enviar:disabled{opacity:.6;cursor:wait}
+.enviar.mp{background:var(--mp)}
+.enviar.gris{background:var(--ink)}
 .err{color:#b4472a;font-weight:600;font-size:14px;min-height:20px}
-.demo{position:fixed;left:14px;bottom:14px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.08);max-width:280px}
-.demo b{display:block;margin-bottom:6px}
-.demo button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px;margin:2px 2px 0 0;font-size:12px}
-footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--sub);font-size:14px;text-align:center}
+footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--sub);font-size:14px;text-align:center}
 footer b{color:var(--ac);font-family:Nunito,sans-serif;font-weight:900}
-@media(max-width:600px){.filtros input{margin-left:0;width:100%}.demo{display:none}.grilla{grid-template-columns:1fr 1fr;gap:12px}.info{padding:10px 11px 12px}.info h3{font-size:14px;line-height:1.25}.info .cat{font-size:12px}.precio{font-size:16px}.precio s{font-size:12px}.stock{font-size:12px}.agregar{padding:9px 6px;font-size:13px;border-radius:10px}.chip{font-size:11px;top:8px;left:8px}.filtros button{padding:7px 13px;font-size:14px}.hero h1{font-size:40px}}
+footer a{color:var(--sub)}
+/* modales */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.caja{background:#fff;border-radius:16px;width:min(440px,100%);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:calc(100vh - 28px);overflow-y:auto}
+.mpcab{background:var(--mp);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mpcab b{font-size:17px}
+.mpcab .x{color:#fff}
+.mpcuerpo{padding:18px}
+.mptot{font-size:30px;font-weight:800;margin:0 0 2px}
+.sim{background:#fff3cd;color:#7a5a00;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+.tarjeta{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tarjeta .f{margin-bottom:10px}
+.tarjeta .ancho{grid-column:1/-1}
+.marca{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:var(--sub)}
+.seguro{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--sub);margin-top:12px}
+.ok-ico{width:64px;height:64px;border-radius:99px;background:var(--ok);color:#fff;font-size:34px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.alias{background:var(--bg);border:1.5px dashed var(--ink);border-radius:12px;padding:10px;margin:12px 0;font-weight:800;font-size:18px;word-break:break-all}
+.alias small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+.prueba{background:#b4472a;color:#fff;text-align:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:5px}
+.prueba a{color:#fff}
+@media(max-width:600px){.filtros input{margin-left:0;width:100%}.grilla{grid-template-columns:1fr 1fr;gap:12px}.info{padding:10px 11px 12px}.info h3{font-size:14px;line-height:1.25}.info .cat,.info .desc{font-size:12px}.precio{font-size:16px}.precio s{font-size:12px}.stock{font-size:12px}.agregar{padding:9px 6px;font-size:13px;border-radius:10px}.chip{font-size:11px;top:8px;left:8px}.filtros button{padding:7px 13px;font-size:14px}.hero h1{font-size:40px}}
 </style>
 </head>
 <body>
 <div class="promo" id="promo" hidden></div>
+<div class="aviso" id="aviso" hidden></div>
 <header><div class="wrap">
-  <div class="logo">lo necesito<span>.</span></div>
+  <div class="logo">lo necesito.</div>
   <button class="carrito-btn" onclick="abrir()">Mi carrito <b id="nCarrito">0</b></button>
 </div></header>
 
 <main class="wrap">
   <section class="hero">
-    <span class="lema">Marroquinería y más ♥</span>
-    <h1>No lo quiero,<br><i>LO NECESITO.</i></h1>
-    <p>Mochilas, carteras, billeteras, cartucheras y más. Elegí, armá tu carrito y mandanos el pedido por WhatsApp. Retiro en Villa de Soto o envío.</p>
+    <span class="lema" id="lema"></span>
+    <h1><span id="tit1"></span><br><i id="tit2"></i></h1>
+    <p id="htexto"></p>
+    <div class="medios" id="medios"></div>
   </section>
   <div class="filtros" id="filtros"></div>
-  <div class="grilla" id="grilla"></div>
+  <div class="grilla" id="grilla"><div class="cargando">Cargando productos…</div></div>
 </main>
-<footer><b>lo necesito.</b> · Marroquinería y más · Villa de Soto, Córdoba · Muestra de tienda</footer>
+<footer><b>lo necesito.</b> · <span id="pie"></span><span id="ig"></span></footer>
 
 <div class="velo" id="velo" onclick="cerrar()"></div>
 <aside class="panel" id="panel" aria-label="Carrito">
   <div class="ph"><h2>Tu carrito</h2><button class="x" onclick="cerrar()" aria-label="Cerrar">×</button></div>
-  <div class="pb" id="pb"></div>
+  <div class="pb">
+    <div id="lista"></div>
+    <div class="datos" id="datos">
+      <div class="f"><label for="nom">Tu nombre</label><input id="nom" autocomplete="name"></div>
+      <div class="f"><label for="cel">Tu celular</label><input id="cel" type="tel" autocomplete="tel" placeholder="351 123-4567"></div>
+      <div class="f" id="fEnt"><span class="lab">Entrega</span><div class="opc" id="opEnt"></div></div>
+      <div class="f" id="fDir" hidden><label for="dir">Dirección de envío</label><input id="dir" autocomplete="street-address" placeholder="Calle, número, localidad, código postal"></div>
+      <div class="f"><span class="lab">Forma de pago</span><div class="opc" id="opPago"></div></div>
+      <div class="f" id="fTarjeta" hidden><label for="tarjeta">Tarjeta y cuotas</label><select id="tarjeta" onchange="pintarTotales()"></select></div>
+      <div class="f"><label for="notas">¿Algo más? <span style="font-weight:500;color:var(--sub)">(opcional)</span></label><textarea id="notas" placeholder="Color, horario para retirar, si es para regalo…"></textarea></div>
+    </div>
+  </div>
   <div class="pf" id="pf">
-    <div class="f"><label for="nom">Tu nombre</label><input id="nom" autocomplete="name"></div>
-    <div class="f"><label>Entrega</label><div class="opc" style="grid-template-columns:1fr 1fr">
-      <input type="radio" name="ent" id="e1" value="Retiro en Villa de Soto" checked onchange="pintarTotales()"><label for="e1">Retiro</label>
-      <input type="radio" name="ent" id="e2" value="Envío" onchange="pintarTotales()"><label for="e2">Envío</label></div></div>
-    <div class="f"><label>Forma de pago</label><div class="opc">
-      <input type="radio" name="pago" id="p1" value="Efectivo" checked onchange="pintarTotales()"><label for="p1">Efectivo</label>
-      <input type="radio" name="pago" id="p2" value="Transferencia" onchange="pintarTotales()"><label for="p2">Transferencia</label>
-      <input type="radio" name="pago" id="p3" value="Tarjeta" onchange="pintarTotales()"><label for="p3">Tarjeta</label></div></div>
-    <div class="f" id="fTarjeta" hidden><label for="cuotas">Tarjeta y cuotas</label><select id="cuotas" onchange="pintarTotales()"></select></div>
     <div id="totales"></div>
     <div class="err" id="err"></div>
-    <button class="enviar" onclick="enviar()">Enviar pedido por WhatsApp</button>
+    <button class="enviar" id="btnEnviar" onclick="enviar()">Hacer pedido</button>
   </div>
 </aside>
 
-<div class="demo" id="demo"><b>Muestra: probá la tienda</b>
-  Promoción activa:
-  <div><button onclick="ponerPromo(null)">Ninguna</button><button onclick="ponerPromo('madre')">Día de la Madre</button><button onclick="ponerPromo('black')">Black Friday</button></div>
-  <div style="margin-top:6px">Abrí esta página en otra pestaña: lo que está en tu carrito aparece reservado allá.</div>
-</div>
+<!-- Pago con tarjeta en la página (Mercado Pago) -->
+<div class="modal" id="mPago" hidden><div class="caja">
+  <div class="mpcab"><b>Pagá con tarjeta</b><button class="x" onclick="cerrarPago()" aria-label="Cerrar">×</button></div>
+  <div class="mpcuerpo">
+    <div style="color:var(--sub);font-size:14px">Pedido N° <b id="pgNum"></b> · pagás a <b>lo necesito.</b></div>
+    <div class="mptot" id="pgTot"></div>
+    <div style="color:var(--sub);font-size:13px;margin-bottom:14px">Crédito o débito. Las cuotas y su interés te los muestra Mercado Pago al elegir.</div>
+    <div id="brick"></div>
+    <form id="simForm" hidden onsubmit="pagarSimulado(event)">
+      <div class="sim"><b>Modo prueba:</b> no se cobra nada. Para ver un pago rechazado, poné <b>RECHAZADA</b> como nombre del titular.</div>
+      <div class="tarjeta">
+        <div class="f ancho" style="position:relative"><label for="tNum">Número de tarjeta</label><input id="tNum" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" oninput="formatoTarjeta(this)" required><span class="marca" id="tMarca"></span></div>
+        <div class="f ancho"><label for="tNom">Nombre del titular (como figura en la tarjeta)</label><input id="tNom" autocomplete="cc-name" required></div>
+        <div class="f"><label for="tVto">Vencimiento</label><input id="tVto" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" oninput="formatoVto(this)" required></div>
+        <div class="f"><label for="tCod">Código de seguridad</label><input id="tCod" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" required></div>
+        <div class="f"><label for="tDni">DNI del titular</label><input id="tDni" inputmode="numeric" required></div>
+        <div class="f"><label for="tCuo">Cuotas</label><select id="tCuo"></select></div>
+        <div class="f ancho"><label for="tMail">Mail (te llega el comprobante)</label><input id="tMail" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="err" id="tErr"></div>
+      <button class="enviar mp" id="tPagar" type="submit">Pagar</button>
+    </form>
+    <div class="seguro">🔒 Los datos de la tarjeta van directo a Mercado Pago. La tienda no los ve ni los guarda.</div>
+  </div>
+</div></div>
+<div class="modal" id="mListo" hidden><div class="caja" style="padding:26px 24px;text-align:center" id="listo"></div></div>
 
+<script src="config.js?v=2"></script>
+<script src="contenido.js?v=2"></script>
+<script src="datos.js?v=2"></script>
 <script>
-/* ===== CONFIGURACIÓN (en la versión real, esto lo carga ella desde su panel) ===== */
-const TIENDA={whatsapp:'5493510000000',reservaMin:20,envio:3500};
-const CATS=['Todo','Mochilas','Carteras','Billeteras','Cartucheras','Portacosméticos'];
-const PRODUCTOS=[
- {id:1,n:'Mochila matera',cat:'Mochilas',p:38900,st:4,img:'ig-00'},
- {id:2,n:'Mochila urbana cuero eco',cat:'Mochilas',p:42500,st:3,img:'ig-04'},
- {id:3,n:'Bandolera beige',cat:'Carteras',p:27900,st:2,img:'ig-02'},
- {id:4,n:'Riñonera verde oliva',cat:'Carteras',p:24900,st:5,img:'ig-03'},
- {id:5,n:'Cartera Ciao Bella',cat:'Carteras',p:46500,st:1,img:'ig-05'},
- {id:6,n:'Cartera taupe doble cierre',cat:'Carteras',p:33900,st:2,img:'ig-11'},
- {id:7,n:'Cartera con solapa',cat:'Carteras',p:36500,st:3,img:'ig-14'},
- {id:8,n:'Billetera con hebilla',cat:'Billeteras',p:18700,st:6,img:'ig-07'},
- {id:9,n:'Billetera con broche',cat:'Billeteras',p:19900,st:4,img:'ig-06'},
- {id:10,n:'Billetera doble cierre',cat:'Billeteras',p:21900,st:2,img:'ig-08'},
- {id:11,n:'Cartuchera organizadora',cat:'Cartucheras',p:15800,st:8,img:'ig-01'},
- {id:12,n:'Portacosméticos de cuero',cat:'Portacosméticos',p:13500,st:4,img:'ig-09'},
- {id:13,n:'Set portacosméticos rayado',cat:'Portacosméticos',p:16900,st:5,img:'ig-10'},
- {id:14,n:'Neceser trío',cat:'Portacosméticos',p:14900,st:3,img:'ig-13'}
-];
-/* recargo por tarjeta y cuotas (ella lo configura) */
-const TARJETAS=[
- {t:'Visa / Master · 1 pago',r:0.10},{t:'Visa / Master · 3 cuotas',r:0.22,c:3},{t:'Visa / Master · 6 cuotas',r:0.38,c:6},
- {t:'Naranja · 1 pago',r:0.12},{t:'Naranja · 3 cuotas',r:0.25,c:3}
-];
-/* promociones por fecha: se activan solas entre desde/hasta */
-const PROMOS={
- madre:{tema:'t-madre',texto:'Día de la Madre: 15% OFF en carteras y billeteras',cats:['Carteras','Billeteras'],desc:.15,desde:'10-01',hasta:'10-19'},
- black:{tema:'t-black',texto:'BLACK FRIDAY: 20% OFF en toda la tienda',cats:null,desc:.20,desde:'11-27',hasta:'11-30'}
-};
+var C = null, OC = { stock: {}, otros: {}, mio: {} }, desfase = 0, cat = 'Todo', busca = '', PED = null;
+function $(id) { return document.getElementById(id); }
+function prod(id) { return C.productos.filter(function (p) { return p.id === id; })[0]; }
+function visibles() { return C.productos.filter(function (p) { return !p.oculto && num(p.precio) > 0; }); }
+function miCant(pid) { return (OC.mio[pid] || {}).cant || 0; }
+function disponible(pid) { return (OC.stock[pid] || 0) - (OC.otros[pid] || 0) - miCant(pid); }
+function ahora() { return Date.now() + desfase; }
 
-/* ===== estado ===== */
-const $=id=>document.getElementById(id);
-const $$=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Math.round(n));
-const MI=sessionStorage.miId||(sessionStorage.miId=Math.random().toString(36).slice(2));
-let cat='Todo',busca='',PROMO=null;
-const svgBolso=c=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||'#bbb'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`;
+// ---------- datos en vivo (stock y reservas) ----------
+function recibir(o) {
+  OC = { stock: o.stock || {}, otros: o.otros || {}, mio: o.mio || {} };
+  if (o.ahora) desfase = new Date(o.ahora).getTime() - Date.now();
+  pintarGrilla(); pintarCarrito();
+}
+function refrescar() { return TIENDA_API.ocupado().then(recibir).catch(function () {}); }
+var ocupado = false;
+function cambiarCant(pid, delta) {
+  if (ocupado) return; ocupado = true;
+  var quiero = Math.max(0, miCant(pid) + delta);
+  TIENDA_API.reservar(C, pid, quiero).then(function (o) {
+    recibir(o);
+    if (delta > 0 && miCant(pid) < quiero) aviso('No quedan más unidades disponibles de este producto.');
+  }).catch(function (e) { aviso('No se pudo actualizar el carrito: ' + e.message); })
+    .then(function () { ocupado = false; });
+}
+function aviso(t) { $('err').textContent = t; setTimeout(function () { if ($('err').textContent === t) $('err').textContent = ''; }, 5000); }
 
-/* Reservas compartidas entre pestañas (en la real, en la base de datos): {pid: [{quien,cant,vence}]} */
-function reservas(){try{return JSON.parse(localStorage.resLN||'{}')}catch(e){return{}}}
-function guardarRes(r){localStorage.resLN=JSON.stringify(r)}
-function limpiar(){const r=reservas(),ahora=Date.now();let cambio=false;
-  for(const k in r){const v=r[k].filter(x=>x.vence>ahora);if(v.length!==r[k].length){cambio=true}r[k]=v;if(!v.length)delete r[k]}
-  if(cambio)guardarRes(r);return r}
-function reservadoPorOtros(pid){return (limpiar()[pid]||[]).filter(x=>x.quien!==MI).reduce((a,x)=>a+x.cant,0)}
-function miCarrito(){const r=limpiar(),c={};for(const k in r)for(const x of r[k])if(x.quien===MI)c[k]=x;return c}
-function disponible(p){return p.st-reservadoPorOtros(p.id)-((miCarrito()[p.id]||{}).cant||0)}
-function ponerEnCarrito(pid,delta){const r=limpiar(),p=PRODUCTOS.find(x=>x.id===pid),lista=r[pid]||[];
-  let mio=lista.find(x=>x.quien===MI);const libre=p.st-reservadoPorOtros(pid);
-  const nueva=Math.max(0,Math.min(libre,(mio?mio.cant:0)+delta));
-  const vence=Date.now()+TIENDA.reservaMin*60000;
-  /* todo el carrito renueva su vencimiento al tocarlo */
-  for(const k in r)for(const x of r[k])if(x.quien===MI)x.vence=vence;
-  if(mio){mio.cant=nueva;mio.vence=vence}else if(nueva)lista.push(mio={quien:MI,cant:nueva,vence});
-  r[pid]=lista.filter(x=>x.cant>0);if(!r[pid].length)delete r[pid];guardarRes(r);pintar()}
+// ---------- pintar ----------
+// tarjeta en la página: solo si está prendida Y hay cuenta de Mercado Pago conectada (o en modo prueba)
+function webOk() { return !!C.pagos.web && (PRUEBA || !!CFG.MP_PUBLIC_KEY); }
+function pintarFijo() {
+  var pr = promosActivas(C), p0 = pr[0];
+  document.body.className = p0 && p0.tema && p0.tema !== 'normal' ? 't-' + p0.tema : '';
+  $('promo').hidden = !pr.length; $('promo').textContent = pr.map(function (p) { return p.texto; }).join(' · ');
+  $('aviso').hidden = !C.aviso; $('aviso').textContent = C.aviso || '';
+  $('lema').textContent = C.portada.lema; $('lema').hidden = !C.portada.lema;
+  $('tit1').textContent = C.portada.titulo; $('tit2').textContent = C.portada.titulo2;
+  $('htexto').textContent = C.portada.texto;
+  var m = [];
+  if (C.pagos.efectivo) m.push('Efectivo'); if (C.pagos.transferencia) m.push('Transferencia');
+  if (webOk() || C.pagos.tarjeta) m.push('Tarjeta de crédito y débito');
+  if (C.entrega.envio) m.push(C.entrega.textoEnvio || 'Envíos');
+  if (C.entrega.retiro) m.push('Retiro en ' + (C.entrega.lugarRetiro || 'el local'));
+  $('medios').innerHTML = m.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+  $('pie').textContent = C.pie.texto;
+  $('ig').innerHTML = C.contacto.instagram ? ' · <a href="https://instagram.com/' + encodeURIComponent(C.contacto.instagram) + '" target="_blank" rel="noopener">@' + esc(C.contacto.instagram) + '</a>' : '';
+  pintarFiltros();
+  // opciones de entrega y pago
+  var ent = [];
+  if (C.entrega.retiro) ent.push(['retiro', 'Retiro', C.entrega.lugarRetiro || '']);
+  if (C.entrega.envio) ent.push(['envio', 'Envío', num(C.entrega.costoEnvio) ? plata(C.entrega.costoEnvio) : '']);
+  $('opEnt').innerHTML = opciones('ent', ent); $('fEnt').hidden = ent.length < 2;
+  var pagos = [];
+  if (C.pagos.efectivo) pagos.push(['efectivo', 'Efectivo', '']);
+  if (C.pagos.transferencia) pagos.push(['transferencia', 'Transferencia', '']);
+  if (webOk()) pagos.push(['web', 'Tarjeta', 'pagás acá mismo']);
+  if (C.pagos.tarjeta && C.pagos.tarjetas.length) pagos.push(['tarjeta', webOk() ? 'Tarjeta en el local' : 'Tarjeta', webOk() ? 'te cobramos al retirar' : 'con recargo']);
+  $('opPago').innerHTML = opciones('pago', pagos);
+  $('tarjeta').innerHTML = C.pagos.tarjetas.map(function (t, i) {
+    return '<option value="' + i + '">' + esc(t.nombre) + (num(t.recargo) ? ' (+' + num(t.recargo) + '%)' : ' (sin recargo)') + '</option>';
+  }).join('');
+}
+function pintarFiltros() {
+  var cats = ['Todo'].concat(C.categorias.filter(function (c) { return visibles().some(function (p) { return p.cat === c; }); }));
+  $('filtros').innerHTML = cats.map(function (c) { return '<button class="' + (c === cat ? 'on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
+    '<input id="buscar" placeholder="Buscar…" value="' + esc(busca) + '" aria-label="Buscar">';
+}
+function opciones(nombre, l) {
+  return l.map(function (o, i) {
+    return '<input type="radio" name="' + nombre + '" id="' + nombre + '-' + o[0] + '" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '>' +
+      '<label for="' + nombre + '-' + o[0] + '">' + esc(o[1]) + (o[2] ? '<small>' + esc(o[2]) + '</small>' : '') + '</label>';
+  }).join('');
+}
+function pintarGrilla() {
+  if (!C) return;
+  var q = busca.toLowerCase();
+  var ps = visibles().filter(function (p) { return (cat === 'Todo' || p.cat === cat) && (p.nombre + ' ' + (p.desc || '')).toLowerCase().indexOf(q) >= 0; });
+  $('grilla').innerHTML = ps.map(function (p) {
+    var d = disponible(p.id), otros = OC.otros[p.id] || 0, mio = miCant(p.id), desc = descuentoDe(C, p.cat), fin = precioFinal(C, p);
+    var est = d > 0 ? (d <= 2 ? '¡Quedan ' + d + '!' : d + ' disponibles') : mio ? 'Ya está en tu carrito' : otros ? 'Alguien lo tiene en su carrito' : 'Sin stock';
+    return '<div class="prod"><div class="foto">' + (p.foto ? '<img src="' + esc(p.foto) + '" alt="' + esc(p.nombre) + '" loading="lazy">' : '') +
+      (desc ? '<span class="chip">-' + desc + '%</span>' : '') + (d <= 0 && otros && !mio ? '<span class="chip gris">Reservado</span>' : '') + '</div>' +
+      '<div class="info"><span class="cat">' + esc(p.cat) + '</span><h3>' + esc(p.nombre) + '</h3>' + (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') +
+      '<div class="precio">' + (desc ? '<s>' + plata(p.precio) + '</s>' : '') + plata(fin) + '</div>' +
+      '<div class="stock' + (d > 0 && d <= 2 ? ' poco' : '') + '">' + est + '</div>' +
+      '<button class="agregar" data-agregar="' + esc(p.id) + '"' + (d <= 0 ? ' disabled' : '') + '>' + (d > 0 ? 'Agregar al carrito' : mio ? 'En tu carrito' : 'No disponible') + '</button></div></div>';
+  }).join('') || '<div class="cargando">No encontramos productos.</div>';
+}
+function lineas() {
+  return Object.keys(OC.mio).map(function (pid) { var p = prod(pid); return p ? { p: p, cant: OC.mio[pid].cant } : null; }).filter(Boolean);
+}
+function pintarCarrito() {
+  if (!C) return;
+  var L = lineas();
+  $('nCarrito').textContent = L.reduce(function (a, l) { return a + l.cant; }, 0);
+  $('datos').hidden = $('pf').hidden = !L.length;
+  if (!L.length) { $('lista').innerHTML = '<div class="vacio">Tu carrito está vacío.</div>'; return; }
+  var vence = Math.max.apply(null, Object.keys(OC.mio).map(function (k) { return new Date(OC.mio[k].vence).getTime(); }));
+  var seg = Math.max(0, Math.round((vence - ahora()) / 1000));
+  $('lista').innerHTML = '<div class="reserva">Te guardamos estos productos por <b>' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') +
+    '</b> min. Si no hacés el pedido, vuelven a quedar disponibles.</div>' +
+    L.map(function (l) {
+      return '<div class="item"><div class="mini">' + (l.p.foto ? '<img src="' + esc(l.p.foto) + '" alt="">' : '') + '</div>' +
+        '<div class="n">' + esc(l.p.nombre) + '<small>' + plata(precioFinal(C, l.p)) + ' c/u</small></div>' +
+        '<div class="cant"><button data-menos="' + esc(l.p.id) + '" aria-label="Uno menos">−</button><b>' + l.cant + '</b><button data-mas="' + esc(l.p.id) + '" aria-label="Uno más">+</button></div></div>';
+    }).join('');
+  pintarTotales();
+}
+function valor(n) { var e = document.querySelector('[name=' + n + ']:checked'); return e ? e.value : ''; }
+function datosForm() {
+  return { nombre: $('nom').value.trim(), celular: $('cel').value.trim(), direccion: $('dir').value.trim(), notas: $('notas').value.trim(),
+    entrega: valor('ent') || (C.entrega.envio && !C.entrega.retiro ? 'envio' : 'retiro'), pago: valor('pago'), tarjeta: +$('tarjeta').value || 0 };
+}
+function pintarTotales() {
+  var d = datosForm(), T = calcular(C, lineas(), d);
+  $('fDir').hidden = d.entrega !== 'envio';
+  $('fTarjeta').hidden = d.pago !== 'tarjeta';
+  var t = d.pago === 'tarjeta' ? C.pagos.tarjetas[d.tarjeta] : null, cuotas = t ? num(t.cuotas) : 0;
+  $('totales').innerHTML = '<div class="tot"><span>Productos</span><span>' + plata(T.subtotal) + '</span></div>' +
+    (T.envio ? '<div class="tot"><span>Envío</span><span>' + plata(T.envio) + '</span></div>' : '') +
+    (T.recargo ? '<div class="tot"><span>' + (d.pago === 'web' ? 'Recargo pago con tarjeta' : 'Recargo tarjeta') + '</span><span>' + plata(T.recargo) + '</span></div>' : '') +
+    '<div class="tot big"><span>Total</span><span>' + plata(T.total) + '</span></div>' +
+    (cuotas > 1 ? '<div class="tot"><span>' + cuotas + ' cuotas de</span><span>' + plata(T.total / cuotas) + '</span></div>' : '');
+  var b = $('btnEnviar');
+  b.className = 'enviar' + (d.pago === 'web' ? ' mp' : '');
+  b.textContent = d.pago === 'web' ? 'Pagar ' + plata(T.total) + ' con tarjeta' : d.pago === 'transferencia' ? 'Hacer pedido y ver datos para transferir' : 'Hacer pedido';
+  return T;
+}
 
-/* ===== precios ===== */
-function precio(p){const d=PROMO&&(!PROMO.cats||PROMO.cats.includes(p.cat))?PROMO.desc:0;return{final:p.p*(1-d),desc:d}}
-function promoPorFecha(){const md=new Date().toISOString().slice(5,10);for(const k in PROMOS){const x=PROMOS[k];if(md>=x.desde&&md<=x.hasta)return k}return null}
-function ponerPromo(k){PROMO=k?PROMOS[k]:null;document.body.className=PROMO?PROMO.tema:'';
-  $('promo').hidden=!PROMO;$('promo').textContent=PROMO?PROMO.texto:'';pintar()}
+// ---------- hacer el pedido ----------
+function falta(id, msg) { $('err').textContent = msg; $(id).focus(); }
+function enviar() {
+  var d = datosForm();
+  if (!d.nombre) return falta('nom', 'Poné tu nombre así sabemos de quién es el pedido.');
+  if (soloNumeros(d.celular).length < 8) return falta('cel', 'Dejanos tu celular para avisarte del pedido.');
+  if (d.entrega === 'envio' && d.direccion.length < 6) return falta('dir', 'Falta la dirección de envío.');
+  if (!d.pago) { $('err').textContent = 'Elegí cómo vas a pagar.'; return; }
+  $('err').textContent = ''; $('btnEnviar').disabled = true;
+  TIENDA_API.pedir(C, d).then(function (p) {
+    PED = p; refrescar(); cerrar();
+    if (p.estado === 'esperando_pago') abrirPago(p); else mostrarListo(p);
+  }).catch(function (e) { $('err').textContent = e.message; refrescar(); })
+    .then(function () { $('btnEnviar').disabled = false; });
+}
+function numPedido(p) { return String(p.id); }
+function textoPedido(p, titulo) {
+  var l = [titulo, ''];
+  p.items.forEach(function (i) { l.push('• ' + i.cant + ' x ' + i.nombre + ' — ' + plata(i.precio * i.cant)); });
+  l.push('', '*Total:* ' + plata(p.total),
+    '*Pago:* ' + ({ efectivo: 'Efectivo', transferencia: 'Transferencia', web: 'Tarjeta (pagado en la página)' }[p.pago] || p.pago_detalle || 'Tarjeta'),
+    '*Entrega:* ' + (p.entrega === 'envio' ? 'Envío — ' + p.direccion : 'Retiro en ' + (C.entrega.lugarRetiro || 'el local')),
+    '*Nombre:* ' + p.nombre, '*Pedido N°:* ' + numPedido(p));
+  if (p.notas) l.push('*Nota:* ' + p.notas);
+  return l.join('\n');
+}
+function mostrarListo(p) {
+  var pagado = p.estado === 'pagado', transf = p.pago === 'transferencia', wa = C.contacto.whatsapp;
+  var h = '<div class="ok-ico">✓</div><h2 style="margin:0 0 4px;font:900 28px Nunito,sans-serif">' + (pagado ? '¡Pago aprobado!' : '¡Pedido hecho!') + '</h2>' +
+    '<div style="color:var(--sub)">Pedido N° <b>' + numPedido(p) + '</b> · ' + plata(p.total) + '</div>';
+  if (transf) {
+    h += '<p style="margin:14px 0 0">Transferí el total a:</p><div class="alias">' + esc(C.pagos.alias || 'alias a confirmar') +
+      '<small>Alias' + (C.pagos.titular ? ' · titular ' + esc(C.pagos.titular) : '') + '</small></div>' +
+      '<p style="font-size:14px;color:var(--sub);margin:0 0 12px">Te guardamos los productos hasta que llegue la transferencia. Mandanos el comprobante por WhatsApp.</p>';
+    if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Hice este pedido y te mando el comprobante de la transferencia:')) + '">Mandar comprobante por WhatsApp</a>';
+  } else if (pagado) {
+    h += '<p style="color:var(--sub)">' + (p.entrega === 'envio' ? 'Te avisamos por WhatsApp cuando despachemos tu pedido.' : 'Te avisamos por WhatsApp cuando esté listo para retirar.') + '</p>';
+  } else {
+    h += '<p style="color:var(--sub)">Mandanos el pedido por WhatsApp y coordinamos ' + (p.entrega === 'envio' ? 'el envío' : 'el retiro') + '.</p>';
+    if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Quiero hacer este pedido:')) + '">Mandar pedido por WhatsApp</a>';
+  }
+  h += '<button class="enviar gris" onclick="$(\'mListo\').hidden=true">Seguir mirando</button>';
+  $('listo').innerHTML = h; $('mListo').hidden = false;
+}
 
-/* ===== pintar ===== */
-function pintar(){
-  $('filtros').innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';pintar()">${c}</button>`).join('')+`<input placeholder="Buscar…" value="${busca}" oninput="busca=this.value;pintarGrilla()" aria-label="Buscar">`;
-  pintarGrilla();pintarCarrito()}
-function pintarGrilla(){
-  const ps=PRODUCTOS.filter(p=>(cat==='Todo'||p.cat===cat)&&p.n.toLowerCase().includes(busca.toLowerCase()));
-  $('grilla').innerHTML=ps.map(p=>{const d=disponible(p),pr=precio(p),otros=reservadoPorOtros(p.id);
-    return `<div class="prod"><div class="foto"><img src="img/${p.img}.jpg" alt="${p.n}" loading="lazy">${pr.desc?`<span class="chip">-${pr.desc*100}%</span>`:''}${d<=0&&otros?'<span class="chip gris">Reservado</span>':''}</div>
-    <div class="info"><span class="cat">${p.cat}</span><h3>${p.n}</h3>
-    <div class="precio">${pr.desc?`<s>${$$(p.p)}</s>`:''}${$$(pr.final)}</div>
-    <div class="stock ${d>0&&d<=2?'poco':''}">${d>0?(d<=2?`¡Quedan ${d}!`:`${d} disponibles`):(miCarrito()[p.id]?'Ya está en tu carrito':otros?'Alguien lo tiene en su carrito':'Sin stock')}</div>
-    <button class="agregar" ${d<=0?'disabled':''} onclick="ponerEnCarrito(${p.id},1);abrir()">${d>0?'Agregar al carrito':miCarrito()[p.id]?'En tu carrito':'No disponible'}</button></div></div>`}).join('')||'<p style="color:var(--sub)">No encontramos productos.</p>'}
-function subtotal(){const c=miCarrito();let s=0;for(const k in c){const p=PRODUCTOS.find(x=>x.id==k);s+=precio(p).final*c[k].cant}return s}
-function pintarCarrito(){const c=miCarrito(),ks=Object.keys(c);
-  $('nCarrito').textContent=ks.reduce((a,k)=>a+c[k].cant,0);
-  if(!ks.length){$('pb').innerHTML='<div class="vacio">Tu carrito está vacío.</div>';$('pf').hidden=true;return}
-  $('pf').hidden=false;const vence=Math.max(...ks.map(k=>c[k].vence)),seg=Math.max(0,Math.round((vence-Date.now())/1000));
-  $('pb').innerHTML=`<div class="reserva">Te guardamos estos productos por <b>${Math.floor(seg/60)}:${String(seg%60).padStart(2,'0')}</b> min. Si no mandás el pedido, vuelven a quedar disponibles.</div>`+
-   ks.map(k=>{const p=PRODUCTOS.find(x=>x.id==k),pr=precio(p);return `<div class="item"><div class="mini"><img src="img/${p.img}.jpg" alt=""></div>
-   <div class="n">${p.n}<small>${$$(pr.final)} c/u</small></div>
-   <div class="cant"><button onclick="ponerEnCarrito(${p.id},-1)" aria-label="Uno menos">−</button><b>${c[k].cant}</b><button onclick="ponerEnCarrito(${p.id},1)" aria-label="Uno más">+</button></div></div>`}).join('');
-  pintarTotales()}
-function pintarTotales(){const pago=document.querySelector('[name=pago]:checked').value,ent=document.querySelector('[name=ent]:checked').value;
-  $('fTarjeta').hidden=pago!=='Tarjeta';
-  if(!$('cuotas').options.length)$('cuotas').innerHTML=TARJETAS.map((t,i)=>`<option value="${i}">${t.t} (+${Math.round(t.r*100)}%)</option>`).join('');
-  const sub=subtotal(),env=ent==='Envío'?TIENDA.envio:0,t=pago==='Tarjeta'?TARJETAS[$('cuotas').value]:null,rec=t?(sub+env)*t.r:0,total=sub+env+rec;
-  $('totales').innerHTML=`<div class="tot"><span>Productos</span><span>${$$(sub)}</span></div>${env?`<div class="tot"><span>Envío</span><span>${$$(env)}</span></div>`:''}${rec?`<div class="tot"><span>Recargo tarjeta</span><span>${$$(rec)}</span></div>`:''}
-  <div class="tot big"><span>Total</span><span>${$$(total)}</span></div>${t&&t.c?`<div class="tot"><span>${t.c} cuotas de</span><span>${$$(total/t.c)}</span></div>`:''}`;
-  return{sub,env,rec,total,pago,ent,t}}
-function enviar(){const nom=$('nom').value.trim();if(!nom){$('err').textContent='Poné tu nombre así sabemos de quién es el pedido.';$('nom').focus();return}
-  $('err').textContent='';const c=miCarrito(),T=pintarTotales();
-  const l=['Hola! Quiero hacer este pedido:',''];
-  for(const k in c){const p=PRODUCTOS.find(x=>x.id==k);l.push(`• ${c[k].cant} x ${p.n} — ${$$(precio(p).final*c[k].cant)}`)}
-  l.push('',`*Total:* ${$$(T.total)}`+(T.t&&T.t.c?` (${T.t.c} cuotas de ${$$(T.total/T.t.c)})`:''),`*Pago:* ${T.pago==='Tarjeta'?T.t.t:T.pago}`,`*Entrega:* ${T.ent}`,`*Nombre:* ${nom}`);
-  if(PROMO)l.push(`*Promo:* ${PROMO.texto}`);
-  window.open('https://wa.me/'+TIENDA.whatsapp+'?text='+encodeURIComponent(l.join('\n')),'_blank','noopener')}
-function abrir(){$('velo').classList.add('on');$('panel').classList.add('on')}
-function cerrar(){$('velo').classList.remove('on');$('panel').classList.remove('on')}
-addEventListener('storage',e=>{if(e.key==='resLN')pintar()});
-setInterval(()=>{pintarCarrito();pintarGrilla()},1000);
-ponerPromo(promoPorFecha());
+// ---------- pago con tarjeta en la página ----------
+var brickCtl = null;
+function abrirPago(p) {
+  $('pgNum').textContent = numPedido(p); $('pgTot').textContent = plata(p.total);
+  $('tPagar').textContent = 'Pagar ' + plata(p.total);
+  $('mPago').hidden = false;
+  if (CFG.MP_PUBLIC_KEY && !PRUEBA) return montarBrick(p);
+  // sin cuenta de Mercado Pago conectada: formulario de prueba (no cobra)
+  $('simForm').hidden = false; $('tErr').textContent = '';
+  $('tCuo').innerHTML = [1, 3, 6, 12].map(function (c) {
+    return '<option>' + (c === 1 ? '1 pago de ' + plata(p.total) : c + ' cuotas (con el interés de tu tarjeta)') + '</option>';
+  }).join('');
+}
+function cerrarPago() {
+  if (!confirm('¿Salir sin pagar? Te guardamos el pedido 30 minutos: podés volver a pagarlo desde el carrito.')) return;
+  $('mPago').hidden = true;
+  if (brickCtl) { brickCtl.unmount(); brickCtl = null; }
+  pintarReintento();
+}
+function pintarReintento() {
+  // botón para volver a pagar el pedido que quedó esperando
+  if (!PED || PED.estado !== 'esperando_pago') return;
+  var b = document.getElementById('reintento');
+  if (!b) { b = document.createElement('button'); b.id = 'reintento'; b.className = 'carrito-btn'; b.style.marginLeft = '8px'; document.querySelector('header .wrap').appendChild(b); }
+  b.textContent = 'Pagar pedido ' + numPedido(PED);
+  b.onclick = function () { abrirPago(PED); };
+}
+function quitarReintento() { var b = document.getElementById('reintento'); if (b) b.remove(); }
+function pagoAprobado() {
+  PED.estado = 'pagado'; quitarReintento(); $('mPago').hidden = true;
+  if (brickCtl) { brickCtl.unmount(); brickCtl = null; }
+  refrescar(); mostrarListo(PED);
+}
+function luhn(n) { var s = 0, alt = false; for (var i = n.length - 1; i >= 0; i--) { var d = +n[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } s += d; alt = !alt; } return s % 10 === 0; }
+function marcaDe(n) { return /^5895/.test(n) ? 'NARANJA' : /^4/.test(n) ? 'VISA' : /^5[1-5]|^2[2-7]/.test(n) ? 'MASTER' : /^3[47]/.test(n) ? 'AMEX' : /^589562|^6/.test(n) ? 'CABAL' : ''; }
+function formatoTarjeta(i) { var n = soloNumeros(i.value).slice(0, 19); i.value = n.replace(/(\d{4})(?=\d)/g, '$1 '); $('tMarca').textContent = marcaDe(n); }
+function formatoVto(i) { var n = soloNumeros(i.value).slice(0, 4); i.value = n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n; }
+function pagarSimulado(e) {
+  e.preventDefault();
+  var n = soloNumeros($('tNum').value), v = soloNumeros($('tVto').value), mes = +v.slice(0, 2), an = 2000 + +v.slice(2);
+  var hoy = new Date(), venc = new Date(an, mes, 0, 23, 59);
+  if (n.length < 13 || !luhn(n)) { $('tErr').textContent = 'Revisá el número de tarjeta.'; return; }
+  if (v.length !== 4 || mes < 1 || mes > 12 || venc < hoy) { $('tErr').textContent = 'Revisá el vencimiento.'; return; }
+  if (!/^\d{3,4}$/.test($('tCod').value)) { $('tErr').textContent = 'Revisá el código de seguridad (3 o 4 números atrás de la tarjeta).'; return; }
+  if (soloNumeros($('tDni').value).length < 7) { $('tErr').textContent = 'Revisá el DNI.'; return; }
+  $('tErr').textContent = ''; $('tPagar').disabled = true; $('tPagar').textContent = 'Procesando…';
+  setTimeout(function () {
+    var ok = !/RECHAZ/i.test($('tNom').value);
+    TIENDA_API.pagoSimulado(PED.id, ok).then(function () {
+      $('tPagar').disabled = false; $('tPagar').textContent = 'Pagar ' + plata(PED.total);
+      if (ok) { $('simForm').reset(); $('tMarca').textContent = ''; pagoAprobado(); }
+      else $('tErr').textContent = 'La tarjeta fue rechazada. Probá con otra tarjeta o elegí otra forma de pago.';
+    });
+  }, 1200);
+}
+// Real: formulario de tarjeta de Mercado Pago (Card Payment Brick). Los datos de la tarjeta los toma MP, no esta página.
+function cargarSdkMP() {
+  if (window.MercadoPago) return Promise.resolve();
+  return new Promise(function (ok, mal) {
+    var s = document.createElement('script'); s.src = 'https://sdk.mercadopago.com/js/v2';
+    s.onload = ok; s.onerror = function () { mal(new Error('No se pudo cargar Mercado Pago. Revisá la conexión.')); };
+    document.head.appendChild(s);
+  });
+}
+function montarBrick(p) {
+  $('simForm').hidden = true; $('brick').innerHTML = 'Cargando…';
+  cargarSdkMP().then(function () {
+    $('brick').innerHTML = '';
+    var mp = new MercadoPago(CFG.MP_PUBLIC_KEY, { locale: 'es-AR' });
+    return mp.bricks().create('cardPayment', 'brick', {
+      initialization: { amount: Number(p.total) },
+      customization: { paymentMethods: { maxInstallments: 12 }, visual: { style: { theme: 'default' } } },
+      callbacks: {
+        onReady: function () {},
+        onSubmit: function (formData) {
+          return TIENDA_API.pagarConMP(p.id, formData).then(function (r) {
+            if (r.estado === 'approved') pagoAprobado();
+            else if (r.estado === 'in_process' || r.estado === 'pending') {
+              $('mPago').hidden = true; PED.estado = 'pendiente'; quitarReintento();
+              $('listo').innerHTML = '<h2 style="font:900 26px Nunito,sans-serif">Pago en revisión</h2><p style="color:var(--sub)">Mercado Pago está revisando el pago del pedido N° ' + numPedido(p) + '. Te avisamos por WhatsApp apenas se acredite.</p><button class="enviar gris" onclick="$(\'mListo\').hidden=true">Seguir mirando</button>';
+              $('mListo').hidden = false;
+            } else { alert('El pago fue rechazado (' + (r.detalle || r.estado) + '). Probá con otra tarjeta.'); throw new Error('rechazado'); }
+          });
+        },
+        onError: function (err) { console.error(err); }
+      }
+    }).then(function (ctl) { brickCtl = ctl; });
+  }).catch(function (e) { $('brick').textContent = e.message; });
+}
+
+// ---------- eventos ----------
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-agregar],[data-mas],[data-menos],[data-cat]');
+  if (!b) return;
+  if (b.dataset.cat) { cat = b.dataset.cat; pintarFiltros(); pintarGrilla(); return; }
+  if (b.dataset.agregar) { cambiarCant(b.dataset.agregar, 1); abrir(); }
+  if (b.dataset.mas) cambiarCant(b.dataset.mas, 1);
+  if (b.dataset.menos) cambiarCant(b.dataset.menos, -1);
+});
+document.addEventListener('input', function (e) { if (e.target.id === 'buscar') { busca = e.target.value; pintarGrilla(); } });
+document.addEventListener('change', function (e) { if (e.target.name === 'ent' || e.target.name === 'pago') pintarTotales(); });
+function abrir() { $('velo').classList.add('on'); $('panel').classList.add('on'); }
+function cerrar() { $('velo').classList.remove('on'); $('panel').classList.remove('on'); }
+
+// ---------- arranque ----------
+if (PRUEBA) document.body.insertAdjacentHTML('afterbegin', '<div class="prueba">Modo prueba · nada es real · <a href="panel.html?prueba">abrir el panel</a></div>');
+leerContenido().then(function (c) {
+  C = c; pintarFijo();
+  return refrescar();
+}).catch(function (e) { $('grilla').innerHTML = '<div class="cargando">No se pudo cargar la tienda. Probá de nuevo en un rato.</div>'; console.error(e); });
+setInterval(function () { if (C) pintarCarrito(); }, 1000);                      // cuenta regresiva de la reserva
+setInterval(function () { if (C && !document.hidden) refrescar(); }, PRUEBA ? 3000 : 15000); // stock de otros
+addEventListener('storage', function (e) { if (PRUEBA && C && e.key === CLAVE_DB) refrescar(); });
 </script>
 </body>
 </html>

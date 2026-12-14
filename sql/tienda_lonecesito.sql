@@ -1,0 +1,296 @@
+-- MAS Web · TIENDAS con carrito (lo necesito. y las que vengan).
+-- Supabase GLOBAL de MAS (mpfrcnrdlyjmrlxpttrb). Correr UNA vez en SQL Editor.
+-- Necesita lo de Mal Parida ya corrido (mal-parida/sql/tiendas.sql: tienda_sitios, tienda_admins,
+-- tienda_versiones, tienda_es_admin, bucket 'tiendas'). Se puede volver a correr sin romper nada.
+--
+-- Qué agrega:
+--   tienda_stock     stock por producto (aparte del contenido, así guardar textos no pisa ventas)
+--   tienda_reservas  lo que cada visitante tiene en el carrito (se vence solo)
+--   tienda_pedidos   pedidos; el TOTAL lo calcula la base, no el navegador
+--   tienda_secretos  Access Token de Mercado Pago de cada tienda (nadie lo lee desde la web)
+-- La web pública solo entra por las funciones tienda_ocupado / tienda_reservar / tienda_pedir.
+
+create table if not exists public.tienda_stock (
+  tienda_id   text not null references public.tienda_sitios(id) on delete cascade,
+  producto    text not null,
+  stock       int  not null default 0 check (stock >= 0),
+  actualizado timestamptz not null default now(),
+  primary key (tienda_id, producto)
+);
+
+create table if not exists public.tienda_reservas (
+  tienda_id text not null references public.tienda_sitios(id) on delete cascade,
+  sesion    text not null,
+  producto  text not null,
+  cant      int  not null check (cant > 0),
+  vence     timestamptz not null,
+  primary key (tienda_id, sesion, producto)
+);
+
+create table if not exists public.tienda_pedidos (
+  id           bigserial primary key,
+  tienda_id    text not null references public.tienda_sitios(id) on delete cascade,
+  creado       timestamptz not null default now(),
+  actualizado  timestamptz not null default now(),
+  sesion       text,
+  nombre       text not null,
+  celular      text,
+  direccion    text,
+  notas        text,
+  items        jsonb not null,             -- [{id, nombre, cant, precio}]
+  entrega      text not null,              -- retiro | envio
+  pago         text not null,              -- efectivo | transferencia | tarjeta | web
+  pago_detalle text,
+  subtotal     numeric not null,
+  envio        numeric not null default 0,
+  recargo      numeric not null default 0,
+  total        numeric not null,
+  estado       text not null default 'pendiente'
+               check (estado in ('pendiente','esperando_pago','pagado','confirmado','entregado','cancelado')),
+  stock_descontado boolean not null default false,
+  mp_pago_id   text,
+  mp_estado    text
+);
+do $$ begin   -- que el primer pedido sea el N° 1001 (solo si todavía no hay pedidos)
+  if not exists (select 1 from public.tienda_pedidos) then alter sequence public.tienda_pedidos_id_seq restart with 1001; end if;
+end $$;
+create index if not exists tienda_pedidos_tienda on public.tienda_pedidos (tienda_id, creado desc);
+
+create table if not exists public.tienda_secretos (
+  tienda_id         text primary key references public.tienda_sitios(id) on delete cascade,
+  mp_access_token   text,
+  mp_webhook_secret text
+);
+
+alter table public.tienda_stock    enable row level security;
+alter table public.tienda_reservas enable row level security;
+alter table public.tienda_pedidos  enable row level security;
+alter table public.tienda_secretos enable row level security;   -- sin políticas: solo el servidor (service_role)
+
+-- Panel: el admin de la tienda ve y cambia su stock y ve sus pedidos. Los pedidos cambian de estado solo por tienda_estado().
+drop policy if exists tienda_stock_admin on public.tienda_stock;
+create policy tienda_stock_admin on public.tienda_stock for all to authenticated
+  using (public.tienda_es_admin(tienda_id)) with check (public.tienda_es_admin(tienda_id));
+drop policy if exists tienda_pedidos_admin on public.tienda_pedidos;
+create policy tienda_pedidos_admin on public.tienda_pedidos for select to authenticated
+  using (public.tienda_es_admin(tienda_id));
+grant select, insert, update on public.tienda_stock to authenticated;
+grant select on public.tienda_pedidos to authenticated;
+
+-- ---------- precios (MISMA cuenta que calcular() en datos.js) ----------
+create or replace function public.tienda_hoy() returns text language sql stable as $$
+  select to_char(now() at time zone 'America/Argentina/Cordoba', 'MM-DD');
+$$;
+
+create or replace function public.tienda_num(v text) returns numeric language sql immutable as $$
+  select case when v ~ '^\s*-?[0-9]+([.,][0-9]+)?\s*$' then replace(trim(v), ',', '.')::numeric else 0 end;
+$$;
+
+create or replace function public.tienda_descuento(c jsonb, cat text) returns numeric language sql stable as $$
+  select coalesce(max(public.tienda_num(p->>'desc')), 0)
+  from jsonb_array_elements(coalesce(c->'promos', '[]'::jsonb)) p
+  where coalesce((p->>'activa')::boolean, false)
+    and coalesce(p->>'desde', '') <> '' and coalesce(p->>'hasta', '') <> ''
+    and case when p->>'desde' <= p->>'hasta'
+             then public.tienda_hoy() between p->>'desde' and p->>'hasta'
+             else public.tienda_hoy() >= p->>'desde' or public.tienda_hoy() <= p->>'hasta' end
+    and (jsonb_array_length(coalesce(p->'cats', '[]'::jsonb)) = 0 or (p->'cats') ? cat);
+$$;
+
+-- ---------- lo que está ocupado (stock, carritos de otros, pedidos sin cerrar) ----------
+create or replace function public.tienda_ocupado(t text, s text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from tienda_reservas where vence < now();
+  return jsonb_build_object(
+    'stock', coalesce((select jsonb_object_agg(producto, stock) from tienda_stock where tienda_id = t), '{}'::jsonb),
+    'otros', coalesce((select jsonb_object_agg(producto, n) from (
+        select producto, sum(n)::int n from (
+          select producto, cant n from tienda_reservas where tienda_id = t and sesion <> coalesce(s, '')
+          union all
+          select i->>'id', (i->>'cant')::int from tienda_pedidos p, jsonb_array_elements(p.items) i
+           where p.tienda_id = t and not p.stock_descontado
+             and (p.estado = 'pendiente' or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))
+        ) x group by producto) y), '{}'::jsonb),
+    'mio', coalesce((select jsonb_object_agg(producto, jsonb_build_object('cant', cant, 'vence', vence))
+                       from tienda_reservas where tienda_id = t and sesion = s), '{}'::jsonb),
+    'ahora', now());
+end $$;
+
+-- ---------- poner/quitar del carrito (cant = cuántos quiero en total de ese producto) ----------
+create or replace function public.tienda_reservar(t text, s text, pid text, cantidad int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare st int; ot int; n int; mins int; v timestamptz; c jsonb;
+begin
+  if s is null or length(s) < 8 or length(s) > 64 then raise exception 'Sesión inválida'; end if;
+  if cantidad is null or cantidad < 0 or cantidad > 50 then raise exception 'Cantidad inválida'; end if;
+  select contenido into c from tienda_sitios where id = t;
+  if not found then raise exception 'Tienda inexistente'; end if;
+  if cantidad > 0 and not exists (select 1 from jsonb_array_elements(c->'productos') p
+                               where p->>'id' = pid and not coalesce((p->>'oculto')::boolean, false)) then
+    raise exception 'Ese producto ya no está a la venta';
+  end if;
+  if (select count(*) from tienda_reservas where tienda_id = t and sesion = s and producto <> pid) >= 30 then
+    raise exception 'Demasiados productos en el carrito';
+  end if;
+  mins := greatest(5, least(120, coalesce(nullif(public.tienda_num(c->>'reservaMin'), 0), 20)::int));
+  perform 1 from tienda_stock where tienda_id = t and producto = pid for update;   -- de a uno por producto
+  delete from tienda_reservas where vence < now();
+  select coalesce((select stock from tienda_stock where tienda_id = t and producto = pid), 0) into st;
+  select coalesce(sum(r.cant), 0) into ot from tienda_reservas r where r.tienda_id = t and r.producto = pid and r.sesion <> s;
+  ot := ot + coalesce((select sum((i->>'cant')::int) from tienda_pedidos p, jsonb_array_elements(p.items) i
+           where p.tienda_id = t and i->>'id' = pid and not p.stock_descontado
+             and (p.estado = 'pendiente' or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))), 0);
+  n := greatest(0, least(cantidad, st - ot));
+  v := now() + make_interval(mins => mins);
+  if n = 0 then
+    delete from tienda_reservas where tienda_id = t and sesion = s and producto = pid;
+  else
+    insert into tienda_reservas (tienda_id, sesion, producto, cant, vence) values (t, s, pid, n, v)
+      on conflict (tienda_id, sesion, producto) do update set cant = excluded.cant, vence = excluded.vence;
+  end if;
+  update tienda_reservas set vence = v where tienda_id = t and sesion = s;   -- tocar el carrito renueva todo
+  return public.tienda_ocupado(t, s);
+end $$;
+
+-- ---------- hacer el pedido con lo que hay en el carrito ----------
+-- d: {nombre, celular, direccion, notas, entrega:'retiro'|'envio', pago:'efectivo'|'transferencia'|'tarjeta'|'web', tarjeta: índice}
+create or replace function public.tienda_pedir(t text, s text, d jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare c jsonb; it jsonb := '[]'::jsonb; sub numeric := 0; env numeric := 0; rec numeric := 0; tot numeric;
+        r record; pr jsonb; precio numeric; ent text; pg text; det text; tj jsonb; nom text; est text; nid bigint;
+begin
+  nom := left(trim(coalesce(d->>'nombre', '')), 80);
+  if nom = '' then raise exception 'Falta el nombre'; end if;
+  if length(regexp_replace(coalesce(d->>'celular', ''), '\D', '', 'g')) < 8 then raise exception 'Falta el celular'; end if;
+  if (select count(*) from tienda_pedidos where tienda_id = t and sesion = s and creado > now() - interval '1 hour') >= 5 then
+    raise exception 'Hiciste muchos pedidos seguidos. Escribinos por WhatsApp.';
+  end if;
+  select contenido into c from tienda_sitios where id = t;
+  if not found then raise exception 'Tienda inexistente'; end if;
+  delete from tienda_reservas where vence < now();
+
+  for r in select producto, cant from tienda_reservas where tienda_id = t and sesion = s order by producto loop
+    select p into pr from jsonb_array_elements(c->'productos') p where p->>'id' = r.producto;
+    if pr is null then continue; end if;
+    precio := round(public.tienda_num(pr->>'precio') * (1 - public.tienda_descuento(c, pr->>'cat') / 100));
+    it := it || jsonb_build_array(jsonb_build_object('id', r.producto, 'nombre', pr->>'nombre', 'cant', r.cant, 'precio', precio));
+    sub := sub + precio * r.cant;
+  end loop;
+  if jsonb_array_length(it) = 0 then
+    raise exception 'Tu carrito está vacío o se venció la reserva. Volvé a agregar los productos.';
+  end if;
+
+  ent := case when d->>'entrega' = 'envio' and coalesce((c#>>'{entrega,envio}')::boolean, true) then 'envio' else 'retiro' end;
+  if ent = 'envio' then
+    if length(trim(coalesce(d->>'direccion', ''))) < 6 then raise exception 'Falta la dirección de envío'; end if;
+    env := round(public.tienda_num(c#>>'{entrega,costoEnvio}'));
+  end if;
+
+  pg := d->>'pago';
+  if pg = 'efectivo' and coalesce((c#>>'{pagos,efectivo}')::boolean, true) then null;
+  elsif pg = 'transferencia' and coalesce((c#>>'{pagos,transferencia}')::boolean, true) then null;
+  elsif pg = 'tarjeta' and coalesce((c#>>'{pagos,tarjeta}')::boolean, true) then
+    tj := (c#>'{pagos,tarjetas}') -> coalesce(public.tienda_num(d->>'tarjeta')::int, 0);
+    if tj is null then raise exception 'Elegí la tarjeta'; end if;
+    rec := round((sub + env) * public.tienda_num(tj->>'recargo') / 100);
+    det := tj->>'nombre';
+  elsif pg = 'web' and coalesce((c#>>'{pagos,web}')::boolean, false) then
+    rec := round((sub + env) * public.tienda_num(c#>>'{pagos,recargoWeb}') / 100);
+    det := 'Tarjeta en la página (Mercado Pago)';
+  else
+    raise exception 'Esa forma de pago no está disponible';
+  end if;
+
+  tot := sub + env + rec;
+  est := case when pg = 'web' then 'esperando_pago' else 'pendiente' end;
+  insert into tienda_pedidos (tienda_id, sesion, nombre, celular, direccion, notas, items, entrega, pago, pago_detalle,
+                              subtotal, envio, recargo, total, estado)
+  values (t, s, nom, left(d->>'celular', 30), case when ent = 'envio' then left(d->>'direccion', 200) end, left(d->>'notas', 500),
+          it, ent, pg, det, sub, env, rec, tot, est)
+  returning id into nid;
+  delete from tienda_reservas where tienda_id = t and sesion = s;   -- ahora lo aparta el pedido
+  return jsonb_build_object('id', nid, 'creado', now(), 'nombre', nom, 'celular', d->>'celular', 'direccion', d->>'direccion',
+    'notas', d->>'notas', 'items', it, 'entrega', ent, 'pago', pg, 'pago_detalle', det,
+    'subtotal', sub, 'envio', env, 'recargo', rec, 'total', tot, 'estado', est);
+end $$;
+
+-- ---------- stock: descontar / devolver lo de un pedido (interna) ----------
+create or replace function public.tienda_mover_stock(pid bigint, signo int) returns void
+language plpgsql security definer set search_path = public as $$
+declare p tienda_pedidos; i jsonb;
+begin
+  select * into p from tienda_pedidos where id = pid;
+  for i in select * from jsonb_array_elements(p.items) loop
+    insert into tienda_stock (tienda_id, producto, stock) values (p.tienda_id, i->>'id', greatest(0, signo * (i->>'cant')::int))
+      on conflict (tienda_id, producto) do update set stock = greatest(0, tienda_stock.stock + signo * (i->>'cant')::int), actualizado = now();
+  end loop;
+  update tienda_pedidos set stock_descontado = (signo < 0) where id = pid;
+end $$;
+
+-- ---------- panel: cambiar el estado de un pedido ----------
+create or replace function public.tienda_estado(pid bigint, nuevo text) returns void
+language plpgsql security definer set search_path = public as $$
+declare p tienda_pedidos;
+begin
+  select * into p from tienda_pedidos where id = pid for update;
+  if not found or not public.tienda_es_admin(p.tienda_id) then raise exception 'Sin permiso'; end if;
+  if nuevo not in ('pendiente', 'confirmado', 'entregado', 'cancelado') then raise exception 'Estado inválido'; end if;
+  if nuevo in ('confirmado', 'entregado') and not p.stock_descontado then perform public.tienda_mover_stock(pid, -1); end if;
+  if nuevo in ('cancelado', 'pendiente') and p.stock_descontado then perform public.tienda_mover_stock(pid, 1); end if;
+  update tienda_pedidos set estado = case when nuevo = 'confirmado' and p.estado = 'entregado' and p.mp_estado = 'approved' then 'pagado' else nuevo end,
+                            actualizado = now() where id = pid;
+end $$;
+
+-- ---------- Mercado Pago: lo llama SOLO el servidor (funciones mp-pago y mp-webhook) ----------
+create or replace function public.tienda_marcar_pagado(pid bigint, mp_id text, monto numeric, mp_est text) returns text
+language plpgsql security definer set search_path = public as $$
+declare p tienda_pedidos;
+begin
+  select * into p from tienda_pedidos where id = pid for update;
+  if not found then raise exception 'Pedido inexistente'; end if;
+  update tienda_pedidos set mp_pago_id = mp_id, mp_estado = mp_est, actualizado = now() where id = pid;
+  if mp_est = 'approved' and monto >= p.total - 1 and p.estado in ('esperando_pago', 'pendiente', 'cancelado') then
+    if not p.stock_descontado then perform public.tienda_mover_stock(pid, -1); end if;
+    update tienda_pedidos set estado = 'pagado' where id = pid;
+    return 'pagado';
+  end if;
+  return p.estado;
+end $$;
+
+-- permisos de las funciones
+revoke execute on function public.tienda_ocupado(text, text), public.tienda_reservar(text, text, text, int),
+  public.tienda_pedir(text, text, jsonb), public.tienda_mover_stock(bigint, int), public.tienda_estado(bigint, text),
+  public.tienda_marcar_pagado(bigint, text, numeric, text) from public;
+grant execute on function public.tienda_ocupado(text, text), public.tienda_reservar(text, text, text, int),
+  public.tienda_pedir(text, text, jsonb) to anon, authenticated;
+grant execute on function public.tienda_estado(bigint, text) to authenticated;
+grant execute on function public.tienda_marcar_pagado(bigint, text, numeric, text) to service_role;
+
+-- ---------- alta de lo necesito. ----------
+-- El contenido arranca con los productos (la base necesita conocerlos para calcular precios); el resto sale de contenido.js.
+insert into public.tienda_sitios (id, nombre, contenido) values ('lonecesito', 'lo necesito.', '{"aviso": "", "portada": {"lema": "Marroquinería y más ♥", "titulo": "No lo quiero,", "titulo2": "LO NECESITO.", "texto": "Mochilas, carteras, billeteras, cartucheras y más. Elegí, armá tu carrito y hacé tu pedido. Retiro en Villa de Soto o envío."}, "contacto": {"whatsapp": "", "instagram": "lo.necesito.1"}, "reservaMin": 20, "categorias": ["Mochilas", "Carteras", "Billeteras", "Cartucheras", "Portacosméticos"], "productos": [{"id": "p1", "nombre": "Mochila matera", "cat": "Mochilas", "precio": 38900, "foto": "img/ig-00.jpg", "desc": ""}, {"id": "p2", "nombre": "Mochila urbana cuero eco", "cat": "Mochilas", "precio": 42500, "foto": "img/ig-04.jpg", "desc": ""}, {"id": "p3", "nombre": "Bandolera beige", "cat": "Carteras", "precio": 27900, "foto": "img/ig-02.jpg", "desc": ""}, {"id": "p4", "nombre": "Riñonera verde oliva", "cat": "Carteras", "precio": 24900, "foto": "img/ig-03.jpg", "desc": ""}, {"id": "p5", "nombre": "Cartera Ciao Bella", "cat": "Carteras", "precio": 46500, "foto": "img/ig-05.jpg", "desc": ""}, {"id": "p6", "nombre": "Cartera taupe doble cierre", "cat": "Carteras", "precio": 33900, "foto": "img/ig-11.jpg", "desc": ""}, {"id": "p7", "nombre": "Cartera con solapa", "cat": "Carteras", "precio": 36500, "foto": "img/ig-14.jpg", "desc": ""}, {"id": "p8", "nombre": "Billetera con hebilla", "cat": "Billeteras", "precio": 18700, "foto": "img/ig-07.jpg", "desc": ""}, {"id": "p9", "nombre": "Billetera con broche", "cat": "Billeteras", "precio": 19900, "foto": "img/ig-06.jpg", "desc": ""}, {"id": "p10", "nombre": "Billetera doble cierre", "cat": "Billeteras", "precio": 21900, "foto": "img/ig-08.jpg", "desc": ""}, {"id": "p11", "nombre": "Cartuchera organizadora", "cat": "Cartucheras", "precio": 15800, "foto": "img/ig-01.jpg", "desc": ""}, {"id": "p12", "nombre": "Portacosméticos de cuero", "cat": "Portacosméticos", "precio": 13500, "foto": "img/ig-09.jpg", "desc": ""}, {"id": "p13", "nombre": "Set portacosméticos rayado", "cat": "Portacosméticos", "precio": 16900, "foto": "img/ig-10.jpg", "desc": ""}, {"id": "p14", "nombre": "Neceser trío", "cat": "Portacosméticos", "precio": 14900, "foto": "img/ig-13.jpg", "desc": ""}], "entrega": {"retiro": true, "lugarRetiro": "Villa de Soto", "envio": true, "costoEnvio": 3500, "textoEnvio": "Envíos a todo el país"}, "pagos": {"efectivo": true, "transferencia": true, "alias": "", "titular": "", "tarjeta": true, "tarjetas": [{"nombre": "Visa / Master · 1 pago", "recargo": 10, "cuotas": 1}, {"nombre": "Visa / Master · 3 cuotas", "recargo": 22, "cuotas": 3}, {"nombre": "Visa / Master · 6 cuotas", "recargo": 38, "cuotas": 6}, {"nombre": "Naranja · 1 pago", "recargo": 12, "cuotas": 1}, {"nombre": "Naranja · 3 cuotas", "recargo": 25, "cuotas": 3}], "web": false, "recargoWeb": 8}, "promos": [{"nombre": "Día de la Madre", "texto": "Día de la Madre: 15% OFF en carteras y billeteras", "tema": "madre", "cats": ["Carteras", "Billeteras"], "desc": 15, "desde": "10-01", "hasta": "10-19", "activa": true}, {"nombre": "Black Friday", "texto": "BLACK FRIDAY: 20% OFF en toda la tienda", "tema": "black", "cats": [], "desc": 20, "desde": "11-27", "hasta": "11-30", "activa": true}, {"nombre": "Navidad", "texto": "Regalos de Navidad: 10% OFF en toda la tienda", "tema": "navidad", "cats": [], "desc": 10, "desde": "12-15", "hasta": "12-24", "activa": false}], "pie": {"texto": "Marroquinería y más · Villa de Soto, Córdoba"}}'::jsonb)
+  on conflict (id) do nothing;
+insert into public.tienda_stock (tienda_id, producto, stock) values
+  ('lonecesito', 'p1', 4),
+  ('lonecesito', 'p2', 3),
+  ('lonecesito', 'p3', 2),
+  ('lonecesito', 'p4', 5),
+  ('lonecesito', 'p5', 1),
+  ('lonecesito', 'p6', 2),
+  ('lonecesito', 'p7', 3),
+  ('lonecesito', 'p8', 6),
+  ('lonecesito', 'p9', 4),
+  ('lonecesito', 'p10', 2),
+  ('lonecesito', 'p11', 8),
+  ('lonecesito', 'p12', 4),
+  ('lonecesito', 'p13', 5),
+  ('lonecesito', 'p14', 3)
+  on conflict do nothing;
+
+-- Usuario de Leysa para el panel: crearlo en Authentication > Users (mail + contraseña) y después:
+-- insert into public.tienda_admins (tienda_id, email) values ('lonecesito', 'MAIL-DE-LEYSA') on conflict do nothing;
+
+-- Mercado Pago (cuando Leysa tenga sus credenciales de PRODUCCIÓN; ver COBRO-WEB.md):
+-- insert into public.tienda_secretos (tienda_id, mp_access_token) values ('lonecesito', 'APP_USR-...')
+--   on conflict (tienda_id) do update set mp_access_token = excluded.mp_access_token;

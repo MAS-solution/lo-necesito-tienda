@@ -20,9 +20,9 @@ var CONTENIDO_BASE = {
   // foto = la principal; fotos = las demás (se ven al tocar el producto). medidas = texto libre.
   productos: [
     { id: 'a1', nombre: 'Bolso playero Amayra yute', cat: 'Bolsos playeros', precio: 19000, stock: 1, foto: 'img/amayra-1-1.jpg', fotos: ['img/amayra-1-2.jpg', 'img/amayra-1-3.jpg'], desc: '', medidas: 'Alto 35 cm · ancho 40 cm' },
-    { id: 'a2', nombre: 'Bolso playero Amayra', cat: 'Bolsos playeros', precio: 31000, stock: 1, foto: 'img/amayra-2-1.jpg', fotos: ['img/amayra-2-2.jpg', 'img/amayra-2-3.jpg'], desc: '', medidas: 'Alto 34 cm · ancho 44 cm · profundidad 2 cm (aprox.)' },
+    { id: 'a2', nombre: 'Bolso playero Amayra tejido', cat: 'Bolsos playeros', precio: 31000, stock: 1, foto: 'img/amayra-2-1.jpg', fotos: ['img/amayra-2-2.jpg', 'img/amayra-2-3.jpg'], desc: '', medidas: 'Alto 34 cm · ancho 44 cm · profundidad 2 cm (aprox.)' },
     { id: 'a3', nombre: 'Bolso playero Amayra camel', cat: 'Bolsos playeros', precio: 41000, stock: 1, foto: 'img/amayra-3-1.jpg', fotos: ['img/amayra-3-2.jpg', 'img/amayra-3-3.jpg', 'img/amayra-3-4.jpg'], desc: 'Color camel. Forrado.', medidas: 'Alto 41 cm · ancho 53 cm · profundidad 2 cm' },
-    { id: 'a4', nombre: 'Bolso playero Amayra camel y chocolate', cat: 'Bolsos playeros', precio: 37500, stock: 1, foto: 'img/amayra-4-1.jpg', fotos: ['img/amayra-4-2.jpg', 'img/amayra-4-3.jpg', 'img/amayra-4-4.jpg', 'img/amayra-4-5.jpg', 'img/amayra-4-6.jpg'], desc: 'Color camel con detalles en chocolate. Forrado.', medidas: 'Alto 42 cm · ancho 39 cm · profundidad 2 cm' }
+    { id: 'a4', nombre: 'Bolso playero Amayra camel y chocolate', cat: 'Bolsos playeros', precio: 37500, stock: 1, foto: 'img/amayra-4-1.jpg', fotos: ['img/amayra-4-2.jpg', 'img/amayra-4-3.jpg', 'img/amayra-4-4.jpg', 'img/amayra-4-5.jpg'], desc: 'Color camel con detalles en chocolate. Forrado.', medidas: 'Alto 42 cm · ancho 39 cm · profundidad 2 cm' }
   ],
   entrega: { retiro: true, lugarRetiro: 'Villa de Soto', envio: true, costoEnvio: 3500, textoEnvio: 'Envíos a todo el país' },
   pagos: {

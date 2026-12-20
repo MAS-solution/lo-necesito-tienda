@@ -1,12 +1,12 @@
 """Graba un video corto y saca pantallazos de la tienda en tamaño celular (Edge + Playwright).
 Uso: con la tienda servida en http://127.0.0.1:8767 -> python grabar_demo.py
-Deja todo en Escritorio\\Tienda lo necesito - para Leysa."""
+Deja el video en Escritorio\\Proyectos Walter\\lo necesito."""
 import pathlib, shutil, subprocess, time
 from playwright.sync_api import sync_playwright
 import imageio_ffmpeg
 
 URL = "http://127.0.0.1:8767/"
-OUT = pathlib.Path.home() / "Desktop" / "Tienda lo necesito - para Leysa"
+OUT = pathlib.Path.home() / "Desktop" / "Proyectos Walter" / "lo necesito"
 TMP = pathlib.Path(__file__).parent / "_video"
 OUT.mkdir(parents=True, exist_ok=True)
 shutil.rmtree(TMP, ignore_errors=True)
@@ -30,30 +30,22 @@ with sync_playwright() as p:
         except Exception: pass
     cdp.on("Page.screencastFrame", cuadro)
     cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, "maxWidth": 780, "maxHeight": 1688, "everyNthFrame": 1})
-    pg.goto(URL); pg.evaluate("localStorage.removeItem('resLN'); ponerPromo(null)")
-    pg.wait_for_load_state("networkidle"); time.sleep(1.8)
-    pg.screenshot(path=str(OUT / "1 - Inicio.png"))
+    pg.goto(URL + "index.html?prueba"); pg.evaluate("localStorage.clear()"); pg.reload()
+    pg.wait_for_load_state("networkidle"); time.sleep(2.2)
     pg.mouse.move(195, 500)
-    scroll(pg, 900, 16, .12); time.sleep(.8)
-    pg.screenshot(path=str(OUT / "2 - Productos.png"))
-    scroll(pg, 900, 16, .12); time.sleep(.8)
-    scroll(pg, -1800, 14, .06); time.sleep(.6)
-    pg.get_by_role("button", name="Carteras", exact=True).click(); time.sleep(1.3)
-    scroll(pg, 520, 10, .1); time.sleep(.8)
-    pg.locator(".prod", has_text="Cartera Ciao Bella").get_by_role("button").click(); time.sleep(1.6)
-    pg.screenshot(path=str(OUT / "3 - Carrito reservado.png"))
-    pg.locator("#nom").fill("Leysa"); time.sleep(.6)
-    pg.locator("label[for=p3]").click(); time.sleep(.8)
-    pg.locator("#cuotas").select_option("1"); time.sleep(1.2)
-    pg.locator(".pb").evaluate("e=>e.scrollTop=0")
-    pg.locator(".panel").screenshot(path=str(OUT / "4 - Pago con tarjeta.png"))
-    time.sleep(1.5)
-    pg.locator(".x").click(); time.sleep(.8)
-    pg.evaluate("ponerPromo('madre'); cat='Carteras'; pintar(); window.scrollTo({top:0,behavior:'smooth'})"); time.sleep(1.6)
-    scroll(pg, 560, 12, .1); time.sleep(1.2)
-    pg.screenshot(path=str(OUT / "5 - Promo Dia de la Madre.png"))
-    scroll(pg, 500, 12, .1); time.sleep(1.2)
-    time.sleep(1.2)
+    scroll(pg, 700, 16, .1); time.sleep(1.2)
+    scroll(pg, 700, 16, .1); time.sleep(1.0)
+    scroll(pg, -1400, 12, .06); time.sleep(.6)
+    pg.get_by_role("button", name="Marroquinería", exact=True).click(); time.sleep(1.4)
+    pg.locator("h3[data-ver=a4]").click(); time.sleep(1.8)
+    for _ in range(4):
+        pg.locator(".flecha.der").click(); time.sleep(1.1)
+    pg.locator("#ficha .agregar").click(); time.sleep(2.2)
+    pg.locator("#nom").fill("Leysa"); time.sleep(1.5)
+    pg.locator("#panel .x").click(); time.sleep(.8)
+    pg.locator("h3[data-ver=a3]").click(); time.sleep(1.4)
+    pg.locator(".flecha.der").click(); time.sleep(1.1)
+    pg.locator(".flecha.der").click(); time.sleep(1.4)
     cdp.send("Page.stopScreencast"); time.sleep(.3)
     ctx.close(); b.close()
 

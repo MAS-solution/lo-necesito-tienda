@@ -49,6 +49,12 @@ textarea{min-height:76px;resize:vertical}
 .btn2.ac{background:var(--ac);border-color:var(--ac);color:#fff}
 .agregar{margin-top:12px;width:100%;background:none;border:1.5px dashed var(--ac);border-radius:12px;color:var(--ac);padding:11px;cursor:pointer;font-weight:700}
 .foto{width:96px;flex:0 0 96px!important;aspect-ratio:1;background:#f1eef0 center/cover no-repeat;border:1px solid var(--line);border-radius:10px;position:relative;cursor:pointer;display:grid;place-items:center;color:var(--sub);font-size:.72rem;text-align:center;overflow:hidden}
+.masfotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.masfotos .foto{width:64px;flex:0 0 64px!important}
+.masfotos .quitarfoto{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:99px;border:0;background:rgba(255,255,255,.95);color:var(--rojo);font-weight:800;line-height:1;cursor:pointer}
+.masfotos .nueva{width:64px;aspect-ratio:1;border:1.5px dashed var(--ac);border-radius:10px;background:none;color:var(--ac);font-weight:800;font-size:1.3rem;cursor:pointer}
+.seccion-cat{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.seccion-cat .item{margin-top:6px}
 .foto span{background:rgba(21,21,21,.7);color:#fff;position:absolute;left:0;right:0;bottom:0;font-size:.7rem;padding:3px}
 .check{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:500;color:var(--ink);margin-top:10px;cursor:pointer;text-transform:none}
 .check input{width:18px;height:18px;accent-color:var(--ac)}
@@ -197,7 +203,11 @@ function campoFecha(ruta, etiqueta) {
 var SECCIONES = [
   { t: 'Productos', d: 'fotos, precios y stock', h: function () {
     var l = C.productos, r = 'productos';
-    var opc = function (sel) { return C.categorias.concat(C.categorias.indexOf(sel) < 0 && sel ? [sel] : []).map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); };
+    var op = function (c, sel) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; };
+    var opc = function (sel) {
+      return secciones(C).map(function (s) { return '<optgroup label="' + esc(s.nombre) + '">' + s.cats.map(function (c) { return op(c, sel); }).join('') + '</optgroup>'; }).join('') +
+        (sel && todasCats(C).indexOf(sel) < 0 ? op(sel, sel) : '');
+    };
     return '<div class="ayuda" style="margin-top:12px">El <b>stock</b> es lo que tenés para vender. Baja solo cuando confirmás un pedido o cuando alguien paga con tarjeta en la página.</div>' +
       l.map(function (p, i) {
         var b = r + '.' + i, st = p.id in CAMBIOS_STOCK ? CAMBIOS_STOCK[p.id] : (STOCK[p.id] || 0);
@@ -206,14 +216,24 @@ var SECCIONES = [
           '<label>Categoría</label><select data-ruta="' + b + '.cat">' + opc(p.cat) + '</select></div></div>' +
           '<div class="dos"><div>' + campo(b + '.precio', 'Precio ($)', { num: true, ph: '38900' }) + '</div>' +
           '<div><label>Stock</label><input type="text" inputmode="numeric" data-stock="' + esc(p.id) + '" value="' + st + '"></div></div>' +
-          campo(b + '.desc', 'Descripción (opcional)', { area: true }) +
+          campo(b + '.desc', 'Descripción (opcional)', { area: true, ph: 'Color camel, forrado…' }) +
+          campo(b + '.medidas', 'Medidas (opcional)', { ph: 'Alto 41 cm · ancho 53 cm · prof. 2 cm' }) +
+          '<label>Más fotos (se ven al tocar el producto)</label><div class="masfotos">' + (p.fotos || []).map(function (f, j) {
+            return '<div class="foto" data-foto="' + b + '.fotos.' + j + '" style="background-image:url(&quot;' + esc(f) + '&quot;)"><button class="quitarfoto" data-quitarfoto="' + i + '|' + j + '" aria-label="Quitar foto">×</button></div>';
+          }).join('') + '<button class="nueva" data-nuevafoto="' + i + '" aria-label="Agregar foto">+</button></div>' +
           tilde(b + '.oculto', 'Ocultar por ahora (no se ve en la tienda)') +
           controles(r, i, l.length) + '</div>';
       }).join('') + '<button class="agregar" data-agregar="' + r + '" data-nuevo="producto">+ Agregar producto</button>';
   } },
   { t: 'Categorías', d: 'los botones de arriba', h: function () {
-    return listaTextos('categorias', 'Categorías (en este orden)', 'Agregar categoría') +
-      '<div class="ayuda" style="margin-top:8px">Las categorías sin productos a la venta no aparecen en la tienda.</div>';
+    if (!C.secciones || !C.secciones.length) C.secciones = secciones(C).map(function (x) { return { nombre: x.nombre, cats: x.cats.slice() }; });
+    var l = C.secciones;
+    return '<div class="ayuda" style="margin-top:12px">Las <b>secciones</b> son los botones grandes (Marroquinería, Accesorios) y adentro van sus categorías. Las que no tienen productos a la venta no aparecen en la tienda.</div>' +
+      l.map(function (s, i) {
+        var b = 'secciones.' + i;
+        return '<div class="seccion-cat">' + campo(b + '.nombre', 'Sección') + listaTextos(b + '.cats', 'Categorías de esta sección', 'Agregar categoría') +
+          controles('secciones', i, l.length) + '</div>';
+      }).join('') + '<button class="agregar" data-agregar="secciones" data-nuevo="seccion">+ Agregar sección</button>';
   } },
   { t: 'Formas de pago', d: 'efectivo, transferencia, tarjeta', h: function () {
     var t = C.pagos.tarjetas, mpListo = !!CFG.MP_PUBLIC_KEY;
@@ -241,7 +261,7 @@ var SECCIONES = [
           campo(b + '.texto', 'Cartel que se ve arriba de la tienda') +
           '<div class="tres"><div>' + campo(b + '.desc', 'Descuento (%)', { num: true }) + '</div><div>' + campoFecha(b + '.desde', 'Desde') + '</div><div>' + campoFecha(b + '.hasta', 'Hasta') + '</div></div>' +
           '<label>Colores de la tienda</label><select data-ruta="' + b + '.tema">' + Object.keys(TEMAS).map(function (k) { return '<option value="' + k + '"' + (p.tema === k ? ' selected' : '') + '>' + TEMAS[k] + '</option>'; }).join('') + '</select>' +
-          '<label>En qué categorías</label><div class="chips">' + C.categorias.map(function (c) {
+          '<label>En qué categorías</label><div class="chips">' + todasCats(C).map(function (c) {
             return '<label class="check"><input type="checkbox" data-promo-cat="' + i + '" value="' + esc(c) + '"' + ((p.cats || []).indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(c) + '</label>';
           }).join('') + '</div><div class="ayuda">Sin ninguna marcada = toda la tienda.</div>' +
           tilde(b + '.activa', 'Promoción activa') + controles(r, i, l.length) + '</div>';
@@ -265,7 +285,8 @@ var SECCIONES = [
 
 var NUEVOS = {
   texto: function () { return ''; },
-  producto: function () { return { id: 'p' + Date.now().toString(36), nombre: 'Producto nuevo', cat: C.categorias[0] || '', precio: '', foto: '', desc: '', oculto: true }; },
+  producto: function () { return { id: 'p' + Date.now().toString(36), nombre: 'Producto nuevo', cat: todasCats(C)[0] || '', precio: '', foto: '', fotos: [], desc: '', medidas: '', oculto: true }; },
+  seccion: function () { return { nombre: 'Sección nueva', cats: [] }; },
   tarjeta: function () { return { nombre: '', recargo: 0, cuotas: 1 }; },
   promo: function () { return { nombre: 'Promo nueva', texto: '', tema: 'normal', cats: [], desc: 10, desde: '', hasta: '', activa: false }; }
 };
@@ -327,8 +348,15 @@ function cargarStock() {
 }
 
 // ---------- eventos ----------
+// Si cambia el nombre de una categoría, los productos y promos que la usaban la siguen.
+function renombrarCat(viejo, nuevo) {
+  if (!viejo || viejo === nuevo) return;
+  C.productos.forEach(function (p) { if (p.cat === viejo) p.cat = nuevo; });
+  C.promos.forEach(function (q) { q.cats = (q.cats || []).map(function (c) { return c === viejo ? nuevo : c; }); });
+}
 document.addEventListener('input', function (e) {
   var ds = e.target.dataset || {};
+  if (ds.ruta && /^secciones\.\d+\.cats\.\d+$/.test(ds.ruta)) renombrarCat(tomar(ds.ruta), e.target.value);
   if (ds.ruta) { poner(ds.ruta, e.target.value); cambio(); }
   if (ds.num) { var v = e.target.value.trim(); poner(ds.num, v === '' ? '' : num(v)); cambio(); }
   if (ds.stock !== undefined) { CAMBIOS_STOCK[ds.stock] = Math.max(0, parseInt(soloNumeros(e.target.value) || '0', 10)); cambio(); }
@@ -347,11 +375,15 @@ document.addEventListener('change', function (e) {
   if (e.target.tagName === 'SELECT' && ds.ruta) { poner(ds.ruta, e.target.value); cambio(); }
 });
 document.addEventListener('click', function (e) {
-  var b = e.target.closest('[data-mover],[data-quitar],[data-agregar],[data-foto],[data-version],[data-est],[data-filtro]');
+  var b = e.target.closest('[data-quitarfoto],[data-nuevafoto],[data-mover],[data-quitar],[data-agregar],[data-foto],[data-version],[data-est],[data-filtro]');
   if (!b) return;
   e.preventDefault();
   var ds = b.dataset, sec = b.closest('[data-sec]') ? seccionDe(b) : null;
-  if (ds.est) { var q = ds.est.split('|'); cambiarEstado(+q[0], q[1]); }
+  if (ds.quitarfoto) { var qf = ds.quitarfoto.split('|'); C.productos[+qf[0]].fotos.splice(+qf[1], 1); cambio(); pintarSeccion(sec); }
+  else if (ds.nuevafoto) {
+    elegirFoto(function (url) { var pr = C.productos[+ds.nuevafoto]; (pr.fotos = pr.fotos || []).push(url); cambio(); pintarSeccion(sec); });
+  }
+  else if (ds.est) { var q = ds.est.split('|'); cambiarEstado(+q[0], q[1]); }
   else if (ds.filtro) { filtroPed = ds.filtro; pintarPedidos(); }
   else if (ds.mover) {
     var p = ds.mover.split('|'), l = tomar(p[0]), i = +p[1], j = i + (+p[2]);

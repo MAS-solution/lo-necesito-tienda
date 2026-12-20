@@ -43,6 +43,16 @@ function linkWa(numero, texto) {
   return 'https://wa.me/' + n + '?text=' + encodeURIComponent(texto);
 }
 
+// ---------- secciones y categorías ----------
+// Contenido viejo (lista "categorias" sin secciones) se toma como una sola sección.
+function secciones(c) {
+  if (c.secciones && c.secciones.length) return c.secciones;
+  return [{ nombre: 'Productos', cats: c.categorias || [] }];
+}
+function todasCats(c) { return secciones(c).reduce(function (a, s) { return a.concat(s.cats || []); }, []); }
+function seccionDeCat(c, cat) { return secciones(c).filter(function (s) { return (s.cats || []).indexOf(cat) >= 0; })[0]; }
+function fotosDe(p) { return [p.foto].concat(p.fotos || []).filter(Boolean); }
+
 // ---------- precios: MISMA cuenta que hace la base (sql/tienda_lonecesito.sql) ----------
 function hoyMD() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Cordoba' }).slice(5); }
 function promoEnFecha(p) {

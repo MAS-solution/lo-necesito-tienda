@@ -103,6 +103,8 @@ textarea{min-height:76px;resize:vertical}
 #login p{text-align:center;color:var(--sub);font-size:.9rem;margin-bottom:8px}
 #login .guardar{width:100%;margin-top:22px}
 #login .mal{color:var(--rojo);font-size:.85rem;margin-top:12px;text-align:center;min-height:1em}
+#login .btn-google{display:block;width:100%;margin-top:10px;padding:11px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+#login .btn-google:hover{border-color:var(--ac)}
 #login .olvido{display:block;text-align:center;margin-top:16px;font-size:.85rem;color:var(--ac)}
 .oculto-todo{display:none!important}
 .subiendo{position:fixed;inset:0;background:rgba(21,21,21,.55);display:none;place-items:center;z-index:50;color:#fff;font-size:1.1rem}
@@ -120,6 +122,7 @@ textarea{min-height:76px;resize:vertical}
     <label>Mail</label><input type="email" id="l-mail" autocomplete="username" required>
     <label>Contraseña</label><input type="password" id="l-clave" autocomplete="current-password" required>
     <button class="guardar" type="submit" id="l-boton">Entrar</button>
+    <button class="btn-google" type="button" id="l-google" onclick="entrarGoogle()">Entrar con Google</button>
     <div class="mal" id="l-error"></div>
     <a class="olvido" id="l-olvido" target="_blank" rel="noopener">Me olvidé la contraseña</a>
   </form>
@@ -533,6 +536,12 @@ function entrar(e) {
     return verificar(r.data.user);
   }).catch(function (err) { $('l-error').textContent = err.message; }).then(function () { $('l-boton').disabled = false; });
 }
+// Entrar con la cuenta de Google (la misma que usa en MAS Consultorios). Vuelve a esta página ya con la sesión.
+function entrarGoogle() {
+  $('l-error').textContent = '';
+  sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })
+    .then(function (r) { if (r.error) $('l-error').textContent = 'No se pudo entrar con Google: ' + r.error.message; });
+}
 function verificar() {
   return sb.from('tienda_admins').select('tienda_id').eq('tienda_id', CFG.TIENDA).then(function (r) {
     if (r.error || !r.data.length) { sb.auth.signOut(); throw new Error('Este usuario no tiene permiso para esta tienda.'); }
@@ -558,7 +567,7 @@ if (PRUEBA) {
   sb = supabase.createClient(CFG.SB_URL, CFG.SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'ln-panel' } });
   sb.auth.getSession().then(function (r) {
     var s = r.data && r.data.session;
-    if (s) verificar().catch(function () { $('pantalla-login').classList.remove('oculto-todo'); });
+    if (s) verificar().catch(function (err) { $('pantalla-login').classList.remove('oculto-todo'); $('l-error').textContent = err.message; });
     else $('pantalla-login').classList.remove('oculto-todo');
   });
 }

@@ -155,9 +155,9 @@ textarea{min-height:76px;resize:vertical}
 <input type="file" id="archivo" accept="image/*" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
-<script src="config.js?v=2"></script>
-<script src="contenido.js?v=2"></script>
-<script src="datos.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="contenido.js?v=3"></script>
+<script src="datos.js?v=3"></script>
 <script>
 var C = null, sucio = false, sb = null, STOCK = {}, CAMBIOS_STOCK = {}, PEDIDOS = [], filtroPed = 'atender';
 function $(id) { return document.getElementById(id); }
@@ -272,9 +272,9 @@ var SECCIONES = [
   } },
   { t: 'Entrega', d: 'retiro y envíos', h: function () {
     return tilde('entrega.retiro', 'Retiro') + campo('entrega.lugarRetiro', 'Dónde se retira', { ph: 'Villa de Soto' }) +
-      '<div style="margin-top:14px">' + tilde('entrega.envio', 'Envío') + '</div>' +
-      '<div class="dos"><div>' + campo('entrega.costoEnvio', 'Costo del envío ($)', { num: true, ayuda: '0 = gratis' }) + '</div><div>' + campo('entrega.textoEnvio', 'Texto', { ph: 'Envíos a todo el país' }) + '</div></div>' +
-      campo('reservaMin', 'Minutos que se guarda el carrito', { num: true, ayuda: 'Mientras alguien tiene un producto en el carrito, nadie más lo puede comprar. Si no hace el pedido en este tiempo, se libera.' });
+      '<div style="margin-top:14px">' + tilde('entrega.envio', 'Envío') + tilde('entrega.aCoordinar', 'El costo del envío se coordina por WhatsApp (no se suma al total)') + '</div>' +
+      '<div class="dos"><div>' + campo('entrega.costoEnvio', 'Costo del envío ($)', { num: true, ayuda: 'Solo se cobra si destildás lo de arriba. 0 = gratis' }) + '</div><div>' + campo('entrega.textoEnvio', 'Texto', { ph: 'Envíos a todo el país' }) + '</div></div>' +
+      campo('reservaMin', 'Minutos que se guarda el carrito', { num: true, ayuda: 'Mientras alguien tiene un producto en el carrito, nadie más lo puede comprar. Si no hace el pedido en este tiempo, se libera. Vale también para el pedido hecho que todavía no confirmaste.' });
   } },
   { t: 'Portada y contacto', d: 'textos, WhatsApp, Instagram', h: function () {
     return campo('contacto.whatsapp', 'Tu WhatsApp', { tipo: 'tel', ph: '351 123-4567', ayuda: 'Con característica, sin 0 ni 15. Ahí te llegan los pedidos y los comprobantes.' }) +
@@ -330,12 +330,13 @@ function pintarPedidos() {
     var tel = soloNumeros(p.celular);
     return '<div class="ped"><div class="cab"><b>N° ' + p.id + '</b><span class="est ' + p.estado + '">' + ETQ[p.estado] + '</span><span class="ayuda" style="margin:0">' + f + '</span><span class="total">' + plata(p.total) + '</span></div>' +
       '<ul>' + p.items.map(function (i) { return '<li>' + i.cant + ' × ' + esc(i.nombre) + ' — ' + plata(i.precio * i.cant) + '</li>'; }).join('') + '</ul>' +
-      '<div class="meta"><b style="color:var(--ink)">' + esc(p.nombre) + '</b>' + (tel ? ' · <a target="_blank" rel="noopener" href="' + linkWa(tel, '¡Hola ' + p.nombre.split(' ')[0] + '! Te escribo de lo necesito. por tu pedido N° ' + p.id + '.') + '">WhatsApp ' + esc(p.celular) + '</a>' : '') + '<br>' +
+      '<div class="meta"><b style="color:var(--ink)">' + esc(p.nombre) + '</b>' + (tel ? ' · <a target="_blank" rel="noopener" href="' + linkWa(tel, '¡Hola ' + p.nombre.split(' ')[0] + '! Te escribo de lo necesito. por tu pedido N° ' + p.id + '.') + '">WhatsApp ' + esc(p.celular) + '</a>' : ' · te escribe por WhatsApp') + '<br>' +
       (p.entrega === 'envio' ? 'Envío a ' + esc(p.direccion) : 'Retira') + ' · ' + esc(PAGO[p.pago] || p.pago_detalle || 'Tarjeta') +
       (p.envio ? ' · envío ' + plata(p.envio) : '') + (p.recargo ? ' · recargo ' + plata(p.recargo) : '') +
       (p.mp_estado && p.mp_estado !== 'approved' ? ' · Mercado Pago: ' + esc(p.mp_estado) : '') +
       (p.notas ? '<br>Nota: ' + esc(p.notas) : '') + '</div>' +
       (p.estado === 'pagado' ? '' : p.pago === 'transferencia' && p.estado === 'pendiente' ? '<div class="ayuda">Confirmalo cuando te llegue la transferencia.</div>' : '') +
+      (p.estado === 'pendiente' && !p.celular ? '<div class="ayuda">' + (pedidoVencido(p, C || CONTENIDO_BASE) ? 'No se confirmó a tiempo: los productos volvieron a la venta. Si te llegó el WhatsApp, todavía podés confirmarlo si queda stock.' : 'Confirmalo cuando te llegue el WhatsApp. Si no, los productos se liberan solos.') + '</div>' : '') +
       '<div class="ctrl">' + b + '</div></div>';
   }).join('') : '<div class="vacio">' + (filtroPed === 'atender' ? 'No hay pedidos para atender. 🙌' : 'No hay pedidos acá.') + '</div>';
 }

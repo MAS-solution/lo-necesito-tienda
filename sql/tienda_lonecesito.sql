@@ -97,6 +97,11 @@ create or replace function public.tienda_descuento(c jsonb, cat text) returns nu
     and (jsonb_array_length(coalesce(p->'cats', '[]'::jsonb)) = 0 or (p->'cats') ? cat);
 $$;
 
+-- Minutos que se guarda el carrito. Un pedido por WhatsApp (sin celular) aparta ese mismo tiempo: si no se confirma, se libera.
+create or replace function public.tienda_minutos(t text) returns int language sql stable as $$
+  select greatest(5, least(120, coalesce(nullif(public.tienda_num((select contenido->>'reservaMin' from public.tienda_sitios where id = t)), 0), 20)::int));
+$$;
+
 -- ---------- lo que está ocupado (stock, carritos de otros, pedidos sin cerrar) ----------
 create or replace function public.tienda_ocupado(t text, s text) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -110,7 +115,7 @@ begin
           union all
           select i->>'id', (i->>'cant')::int from tienda_pedidos p, jsonb_array_elements(p.items) i
            where p.tienda_id = t and not p.stock_descontado
-             and (p.estado = 'pendiente' or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))
+             and ((p.estado = 'pendiente' and (coalesce(p.celular, '') <> '' or p.creado > now() - make_interval(mins => public.tienda_minutos(t)))) or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))
         ) x group by producto) y), '{}'::jsonb),
     'mio', coalesce((select jsonb_object_agg(producto, jsonb_build_object('cant', cant, 'vence', vence))
                        from tienda_reservas where tienda_id = t and sesion = s), '{}'::jsonb),
@@ -140,7 +145,7 @@ begin
   select coalesce(sum(r.cant), 0) into ot from tienda_reservas r where r.tienda_id = t and r.producto = pid and r.sesion <> s;
   ot := ot + coalesce((select sum((i->>'cant')::int) from tienda_pedidos p, jsonb_array_elements(p.items) i
            where p.tienda_id = t and i->>'id' = pid and not p.stock_descontado
-             and (p.estado = 'pendiente' or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))), 0);
+             and ((p.estado = 'pendiente' and (coalesce(p.celular, '') <> '' or p.creado > now() - make_interval(mins => public.tienda_minutos(t)))) or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))), 0);
   n := greatest(0, least(cantidad, st - ot));
   v := now() + make_interval(mins => mins);
   if n = 0 then
@@ -162,12 +167,14 @@ declare c jsonb; it jsonb := '[]'::jsonb; sub numeric := 0; env numeric := 0; re
 begin
   nom := left(trim(coalesce(d->>'nombre', '')), 80);
   if nom = '' then raise exception 'Falta el nombre'; end if;
-  if length(regexp_replace(coalesce(d->>'celular', ''), '\D', '', 'g')) < 8 then raise exception 'Falta el celular'; end if;
   if (select count(*) from tienda_pedidos where tienda_id = t and sesion = s and creado > now() - interval '1 hour') >= 5 then
     raise exception 'Hiciste muchos pedidos seguidos. Escribinos por WhatsApp.';
   end if;
   select contenido into c from tienda_sitios where id = t;
   if not found then raise exception 'Tienda inexistente'; end if;
+  -- el celular solo hace falta si la tienda no tiene WhatsApp cargado o si paga en la página
+  if (coalesce(c#>>'{contacto,whatsapp}', '') !~ '[0-9]' or d->>'pago' = 'web')
+     and length(regexp_replace(coalesce(d->>'celular', ''), '\D', '', 'g')) < 8 then raise exception 'Falta el celular'; end if;
   delete from tienda_reservas where vence < now();
 
   for r in select producto, cant from tienda_reservas where tienda_id = t and sesion = s order by producto loop
@@ -184,7 +191,7 @@ begin
   ent := case when d->>'entrega' = 'envio' and coalesce((c#>>'{entrega,envio}')::boolean, true) then 'envio' else 'retiro' end;
   if ent = 'envio' then
     if length(trim(coalesce(d->>'direccion', ''))) < 6 then raise exception 'Falta la dirección de envío'; end if;
-    env := round(public.tienda_num(c#>>'{entrega,costoEnvio}'));
+    if not coalesce((c#>>'{entrega,aCoordinar}')::boolean, true) then env := round(public.tienda_num(c#>>'{entrega,costoEnvio}')); end if;
   end if;
 
   pg := d->>'pago';
@@ -231,12 +238,19 @@ end $$;
 -- ---------- panel: cambiar el estado de un pedido ----------
 create or replace function public.tienda_estado(pid bigint, nuevo text) returns void
 language plpgsql security definer set search_path = public as $$
-declare p tienda_pedidos;
+declare p tienda_pedidos; falta text;
 begin
   select * into p from tienda_pedidos where id = pid for update;
   if not found or not public.tienda_es_admin(p.tienda_id) then raise exception 'Sin permiso'; end if;
   if nuevo not in ('pendiente', 'confirmado', 'entregado', 'cancelado') then raise exception 'Estado inválido'; end if;
-  if nuevo in ('confirmado', 'entregado') and not p.stock_descontado then perform public.tienda_mover_stock(pid, -1); end if;
+  if nuevo in ('confirmado', 'entregado') and not p.stock_descontado then
+    perform 1 from tienda_stock where tienda_id = p.tienda_id and producto in (select i->>'id' from jsonb_array_elements(p.items) i) order by producto for update;
+    select i->>'nombre' into falta from jsonb_array_elements(p.items) i
+      left join tienda_stock k on k.tienda_id = p.tienda_id and k.producto = i->>'id'
+     where coalesce(k.stock, 0) < (i->>'cant')::int limit 1;
+    if falta is not null then raise exception 'Ya no queda stock de %', falta; end if;
+    perform public.tienda_mover_stock(pid, -1);
+  end if;
   if nuevo in ('cancelado', 'pendiente') and p.stock_descontado then perform public.tienda_mover_stock(pid, 1); end if;
   update tienda_pedidos set estado = case when nuevo = 'confirmado' and p.estado = 'entregado' and p.mp_estado = 'approved' then 'pagado' else nuevo end,
                             actualizado = now() where id = pid;

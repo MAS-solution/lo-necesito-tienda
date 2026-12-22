@@ -3,7 +3,7 @@
 // todo queda en este navegador (localStorage): contenido, stock, reservas y pedidos. Sirve para probar sin tocar nada real.
 var PRUEBA = /[?&]prueba\b/.test(location.search) || sessionStorage.getItem('ln-prueba') === '1' || !CFG.SB_URL;
 if (PRUEBA) sessionStorage.setItem('ln-prueba', '1');
-var CLAVE_PRUEBA = 'ln-prueba-' + CFG.TIENDA;       // contenido guardado desde el panel
+var CLAVE_PRUEBA = 'ln-prueba-v2-' + CFG.TIENDA;       // contenido guardado desde el panel
 var CLAVE_DB = 'ln-prueba-db-' + CFG.TIENDA;        // stock, reservas, pedidos (simula las tablas)
 
 function copiar(o) { return JSON.parse(JSON.stringify(o)); }
@@ -21,7 +21,9 @@ function leerContenido() {
   if (PRUEBA) {
     var g = null;
     try { g = JSON.parse(localStorage.getItem(CLAVE_PRUEBA) || 'null'); } catch (e) {}
-    return Promise.resolve(fusionar(copiar(CONTENIDO_BASE), g));
+    var base = copiar(CONTENIDO_BASE);
+    if (!base.contacto.whatsapp) base.contacto.whatsapp = CFG.WA_MAS;   // solo en la prueba: para ver cómo se abre el chat
+    return Promise.resolve(fusionar(base, g));
   }
   var url = CFG.SB_URL + '/rest/v1/tienda_sitios?id=eq.' + encodeURIComponent(CFG.TIENDA) + '&select=contenido';
   return fetch(url, { headers: { apikey: CFG.SB_KEY, Authorization: 'Bearer ' + CFG.SB_KEY }, cache: 'no-store' })
@@ -69,11 +71,14 @@ function descuentoDe(c, cat) {
 }
 function precioFinal(c, p) { return Math.round(num(p.precio) * (1 - descuentoDe(c, p.cat) / 100)); }
 
+function envioACoordinar(c) { return c.entrega.aCoordinar !== false; }   // el costo se arregla por WhatsApp: no se suma
+// El cliente nos escribe por WhatsApp, así que el celular solo hace falta si no hay WhatsApp cargado o si paga en la página.
+function pideCelular(c, pago) { return !soloNumeros(c.contacto.whatsapp) || pago === 'web'; }
 // lineas: [{p, cant}] · d: {entrega:'retiro'|'envio', pago:'efectivo'|'transferencia'|'tarjeta'|'web', tarjeta: índice}
 function calcular(c, lineas, d) {
   var items = lineas.map(function (l) { return { id: l.p.id, nombre: l.p.nombre, cant: l.cant, precio: precioFinal(c, l.p) }; });
   var sub = items.reduce(function (a, i) { return a + i.precio * i.cant; }, 0);
-  var envio = d.entrega === 'envio' && c.entrega.envio ? Math.round(num(c.entrega.costoEnvio)) : 0;
+  var envio = d.entrega === 'envio' && c.entrega.envio && !envioACoordinar(c) ? Math.round(num(c.entrega.costoEnvio)) : 0;
   var r = 0, det = '';
   if (d.pago === 'tarjeta') { var t = c.pagos.tarjetas[d.tarjeta || 0]; r = t ? num(t.recargo) : 0; det = t ? t.nombre : ''; }
   if (d.pago === 'web') { r = num(c.pagos.recargoWeb); det = 'Tarjeta en la página (Mercado Pago)'; }
@@ -106,18 +111,25 @@ function dbLocal() {
   return d;
 }
 function dbGuardar(d) { localStorage.setItem(CLAVE_DB, JSON.stringify(d)); }
-function ocupaStock(p) {
-  return !p.stock_descontado && (p.estado === 'pendiente' || (p.estado === 'esperando_pago' && Date.now() - new Date(p.creado).getTime() < 30 * 60000));
+// Un pedido por WhatsApp (sin celular) aparta los productos los mismos minutos que el carrito:
+// si no llega el mensaje, nadie lo confirma y se libera solo. Al confirmarlo se descuenta el stock.
+function pedidoVencido(p, c) {
+  var min = Math.max(5, Math.min(120, num(c.reservaMin) || 20));
+  return p.estado === 'pendiente' && !p.celular && Date.now() - new Date(p.creado).getTime() >= min * 60000;
+}
+function contenidoLocal() { var g = null; try { g = JSON.parse(localStorage.getItem(CLAVE_PRUEBA) || 'null'); } catch (e) {} return fusionar(copiar(CONTENIDO_BASE), g); }
+function ocupaStock(p, c) {
+  return !p.stock_descontado && ((p.estado === 'pendiente' && !pedidoVencido(p, c)) || (p.estado === 'esperando_pago' && Date.now() - new Date(p.creado).getTime() < 30 * 60000));
 }
 function ocupadoLocal(d, s) {
-  var ahora = Date.now(), otros = {}, mio = {};
+  var ahora = Date.now(), otros = {}, mio = {}, c = contenidoLocal();
   d.reservas = d.reservas.filter(function (x) { return new Date(x.vence).getTime() > ahora; });
   d.reservas.forEach(function (x) {
     if (x.s === s) mio[x.p] = { cant: x.cant, vence: x.vence };
     else otros[x.p] = (otros[x.p] || 0) + x.cant;
   });
   d.pedidos.forEach(function (p) {
-    if (ocupaStock(p)) p.items.forEach(function (i) { otros[i.id] = (otros[i.id] || 0) + i.cant; });
+    if (ocupaStock(p, c)) p.items.forEach(function (i) { otros[i.id] = (otros[i.id] || 0) + i.cant; });
   });
   return { stock: copiar(d.stock), otros: otros, mio: mio, ahora: new Date().toISOString() };
 }
@@ -217,7 +229,11 @@ var PANEL_API = {
     if (!PRUEBA) return sb.rpc('tienda_estado', { pid: id, nuevo: nuevo }).then(function (r) { if (r.error) throw r.error; });
     var d = dbLocal(), p = d.pedidos.filter(function (x) { return x.id === id; })[0];
     if (!p) return Promise.reject(new Error('Pedido no encontrado'));
-    if (['confirmado', 'pagado', 'entregado'].indexOf(nuevo) >= 0 && !p.stock_descontado) moverStockLocal(d, p, -1);
+    if (['confirmado', 'pagado', 'entregado'].indexOf(nuevo) >= 0 && !p.stock_descontado) {
+      var falta = p.items.filter(function (i) { return (d.stock[i.id] || 0) < i.cant; })[0];
+      if (falta) return Promise.reject(new Error('Ya no queda stock de ' + falta.nombre));
+      moverStockLocal(d, p, -1);
+    }
     if ((nuevo === 'cancelado' || nuevo === 'pendiente') && p.stock_descontado) moverStockLocal(d, p, 1);
     p.estado = nuevo; dbGuardar(d); return Promise.resolve();
   }

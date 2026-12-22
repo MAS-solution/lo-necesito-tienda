@@ -60,7 +60,7 @@ var CONTENIDO_BASE = {
     { id: "b18", nombre: "Billetera Trendy camel", cat: "Billeteras", precio: 20500, stock: 1, foto: "img/b18-1.jpg", fotos: ["img/b18-2.jpg"], desc: "Color camel. Grande, con espacio fichero y monedero.", medidas: "" },
     { id: "v1", nombre: "Portadocumentos Chimola", cat: "Accesorios para viaje", precio: 34000, stock: 1, foto: "img/v1-1.jpg", fotos: ["img/v1-2.jpg", "img/v1-3.jpg"], desc: "Color oliva.", medidas: "15 x 1,5 x 11,5 cm" }
   ],
-  entrega: { retiro: true, lugarRetiro: 'Villa de Soto', envio: true, costoEnvio: 3500, textoEnvio: 'Envíos a todo el país' },
+  entrega: { retiro: true, lugarRetiro: 'Villa de Soto', envio: true, aCoordinar: true, costoEnvio: 0, textoEnvio: 'Envíos a todo el país' },
   pagos: {
     efectivo: true,
     transferencia: true, alias: '', titular: '',

@@ -113,7 +113,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .pf{border-top:1px solid var(--line);padding:14px 20px;background:var(--card)}
 .tot{display:flex;justify-content:space-between;font-size:15px;margin:3px 0;color:var(--sub)}
 .tot.big{font-size:20px;font-weight:800;color:var(--ink);margin-top:6px}
-.enviar{width:100%;border:0;background:var(--ok);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:17px;margin-top:10px;display:block;text-align:center;text-decoration:none}
+.enviar{width:100%;border:0;background:var(--ac);color:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:17px;margin-top:10px;display:block;text-align:center;text-decoration:none}
 .enviar:disabled{opacity:.6;cursor:wait}
 .enviar.mp{background:var(--mp)}
 .enviar.gris{background:var(--ink)}
@@ -121,6 +121,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--sub);font-size:14px;text-align:center}
 footer b{color:var(--ac);font-family:Nunito,sans-serif;font-weight:900}
 footer a{color:var(--sub)}
+.volver{border:0;background:transparent;color:var(--ac);font-weight:700;padding:0;margin-bottom:12px}
 /* modales */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
 .caja{background:#fff;border-radius:16px;width:min(440px,100%);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:calc(100vh - 28px);overflow-y:auto}
@@ -135,7 +136,7 @@ footer a{color:var(--sub)}
 .tarjeta .ancho{grid-column:1/-1}
 .marca{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:var(--sub)}
 .seguro{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--sub);margin-top:12px}
-.ok-ico{width:64px;height:64px;border-radius:99px;background:var(--ok);color:#fff;font-size:34px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.ok-ico{width:64px;height:64px;border-radius:99px;background:var(--ac);color:#fff;font-size:34px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
 .alias{background:var(--bg);border:1.5px dashed var(--ink);border-radius:12px;padding:10px;margin:12px 0;font-weight:800;font-size:18px;word-break:break-all}
 .alias small{display:block;font-size:12px;color:var(--sub);font-weight:600}
 .prueba{background:#b4472a;color:#fff;text-align:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:5px}
@@ -165,23 +166,26 @@ footer a{color:var(--sub)}
 
 <div class="velo" id="velo" onclick="cerrar()"></div>
 <aside class="panel" id="panel" aria-label="Carrito">
-  <div class="ph"><h2>Tu carrito</h2><button class="x" onclick="cerrar()" aria-label="Cerrar">×</button></div>
+  <div class="ph"><h2 id="tituloCarrito">Tu carrito</h2><button class="x" onclick="cerrar()" aria-label="Cerrar">×</button></div>
   <div class="pb">
+    <div class="reserva" id="reserva" hidden></div>
     <div id="lista"></div>
-    <div class="datos" id="datos">
+    <div class="datos" id="datos" style="padding-top:0">
+      <button class="volver" onclick="irPaso(1)">‹ Volver a los productos</button>
       <div class="f"><label for="nom">Tu nombre</label><input id="nom" autocomplete="name"></div>
-      <div class="f"><label for="cel">Tu celular</label><input id="cel" type="tel" autocomplete="tel" placeholder="351 123-4567"></div>
+      <div class="f" id="fCel" hidden><label for="cel">Tu WhatsApp, para avisarte del pedido</label><input id="cel" type="tel" autocomplete="tel" placeholder="351 123-4567"></div>
       <div class="f" id="fEnt"><span class="lab">Entrega</span><div class="opc" id="opEnt"></div></div>
       <div class="f" id="fDir" hidden><label for="dir">Dirección de envío</label><input id="dir" autocomplete="street-address" placeholder="Calle, número, localidad, código postal"></div>
       <div class="f"><span class="lab">Forma de pago</span><div class="opc" id="opPago"></div></div>
       <div class="f" id="fTarjeta" hidden><label for="tarjeta">Tarjeta y cuotas</label><select id="tarjeta" onchange="pintarTotales()"></select></div>
-      <div class="f"><label for="notas">¿Algo más? <span style="font-weight:500;color:var(--sub)">(opcional)</span></label><textarea id="notas" placeholder="Color, horario para retirar, si es para regalo…"></textarea></div>
+      <button class="volver" id="btnNota" onclick="this.hidden=true;$('fNota').hidden=false;$('notas').focus()">+ Agregar una nota</button>
+      <div class="f" id="fNota" hidden><label for="notas">Nota <span style="font-weight:500;color:var(--sub)">(opcional)</span></label><textarea id="notas" placeholder="Color, horario para retirar, si es para regalo…"></textarea></div>
     </div>
   </div>
   <div class="pf" id="pf">
     <div id="totales"></div>
     <div class="err" id="err"></div>
-    <button class="enviar" id="btnEnviar" onclick="enviar()">Hacer pedido</button>
+    <button class="enviar" id="btnEnviar" onclick="PASO === 1 ? irPaso(2) : enviar()">Continuar</button>
   </div>
 </aside>
 
@@ -213,9 +217,9 @@ footer a{color:var(--sub)}
 <div class="modal" id="mFicha" hidden onclick="if(event.target===this)cerrarFicha()"><div class="caja ficha" id="ficha"></div></div>
 <div class="modal" id="mListo" hidden><div class="caja" style="padding:26px 24px;text-align:center" id="listo"></div></div>
 
-<script src="config.js?v=2"></script>
-<script src="contenido.js?v=2"></script>
-<script src="datos.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="contenido.js?v=3"></script>
+<script src="datos.js?v=3"></script>
 <script>
 var C = null, OC = { stock: {}, otros: {}, mio: {} }, desfase = 0, cat = 'Todo', sec = 'Todo', busca = '', PED = null;
 function $(id) { return document.getElementById(id); }
@@ -261,7 +265,7 @@ function pintarFijo() {
   // opciones de entrega y pago
   var ent = [];
   if (C.entrega.retiro) ent.push(['retiro', 'Retiro', C.entrega.lugarRetiro || '']);
-  if (C.entrega.envio) ent.push(['envio', 'Envío', num(C.entrega.costoEnvio) ? plata(C.entrega.costoEnvio) : '']);
+  if (C.entrega.envio) ent.push(['envio', 'Envío', envioACoordinar(C) ? 'costo a coordinar' : num(C.entrega.costoEnvio) ? plata(C.entrega.costoEnvio) : 'gratis']);
   $('opEnt').innerHTML = opciones('ent', ent); $('fEnt').hidden = ent.length < 2;
   var pagos = [];
   if (C.pagos.efectivo) pagos.push(['efectivo', 'Efectivo', '']);
@@ -348,17 +352,22 @@ function pintarFicha() {
 function lineas() {
   return Object.keys(OC.mio).map(function (pid) { var p = prod(pid); return p ? { p: p, cant: OC.mio[pid].cant } : null; }).filter(Boolean);
 }
+var PASO = 1;   // 1 = productos · 2 = datos y pago
+function irPaso(n) { PASO = n; $('err').textContent = ''; pintarCarrito(); document.querySelector('.pb').scrollTop = 0; }
 function pintarCarrito() {
   if (!C) return;
   var L = lineas();
   $('nCarrito').textContent = L.reduce(function (a, l) { return a + l.cant; }, 0);
-  $('datos').hidden = $('pf').hidden = !L.length;
+  if (!L.length) PASO = 1;
+  $('pf').hidden = $('reserva').hidden = !L.length;
+  $('datos').hidden = PASO !== 2; $('lista').hidden = PASO === 2;
+  $('tituloCarrito').textContent = PASO === 2 ? 'Tus datos' : 'Tu carrito';
   if (!L.length) { $('lista').innerHTML = '<div class="vacio">Tu carrito está vacío.</div>'; return; }
   var vence = Math.max.apply(null, Object.keys(OC.mio).map(function (k) { return new Date(OC.mio[k].vence).getTime(); }));
   var seg = Math.max(0, Math.round((vence - ahora()) / 1000));
-  $('lista').innerHTML = '<div class="reserva">Te guardamos estos productos por <b>' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') +
-    '</b> min. Si no hacés el pedido, vuelven a quedar disponibles.</div>' +
-    L.map(function (l) {
+  $('reserva').innerHTML = 'Te guardamos estos productos por <b>' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') +
+    '</b> min. Si no hacés el pedido, vuelven a quedar disponibles.';
+  $('lista').innerHTML = L.map(function (l) {
       return '<div class="item"><div class="mini">' + (l.p.foto ? '<img src="' + esc(l.p.foto) + '" alt="">' : '') + '</div>' +
         '<div class="n">' + esc(l.p.nombre) + '<small>' + plata(precioFinal(C, l.p)) + ' c/u</small></div>' +
         '<div class="cant"><button data-menos="' + esc(l.p.id) + '" aria-label="Uno menos">−</button><b>' + l.cant + '</b><button data-mas="' + esc(l.p.id) + '" aria-label="Uno más">+</button></div></div>';
@@ -374,15 +383,20 @@ function pintarTotales() {
   var d = datosForm(), T = calcular(C, lineas(), d);
   $('fDir').hidden = d.entrega !== 'envio';
   $('fTarjeta').hidden = d.pago !== 'tarjeta';
+  $('fCel').hidden = !pideCelular(C, d.pago);
+  var b = $('btnEnviar');
+  if (PASO === 1) {
+    $('totales').innerHTML = '<div class="tot big"><span>Total</span><span>' + plata(T.subtotal) + '</span></div>';
+    b.className = 'enviar'; b.textContent = 'Continuar'; return T;
+  }
   var t = d.pago === 'tarjeta' ? C.pagos.tarjetas[d.tarjeta] : null, cuotas = t ? num(t.cuotas) : 0;
   $('totales').innerHTML = '<div class="tot"><span>Productos</span><span>' + plata(T.subtotal) + '</span></div>' +
-    (T.envio ? '<div class="tot"><span>Envío</span><span>' + plata(T.envio) + '</span></div>' : '') +
+    (d.entrega === 'envio' ? '<div class="tot"><span>Envío</span><span>' + (envioACoordinar(C) ? 'a coordinar por WhatsApp' : T.envio ? plata(T.envio) : 'gratis') + '</span></div>' : '') +
     (T.recargo ? '<div class="tot"><span>' + (d.pago === 'web' ? 'Recargo pago con tarjeta' : 'Recargo tarjeta') + '</span><span>' + plata(T.recargo) + '</span></div>' : '') +
     '<div class="tot big"><span>Total</span><span>' + plata(T.total) + '</span></div>' +
     (cuotas > 1 ? '<div class="tot"><span>' + cuotas + ' cuotas de</span><span>' + plata(T.total / cuotas) + '</span></div>' : '');
-  var b = $('btnEnviar');
   b.className = 'enviar' + (d.pago === 'web' ? ' mp' : '');
-  b.textContent = d.pago === 'web' ? 'Pagar ' + plata(T.total) + ' con tarjeta' : d.pago === 'transferencia' ? 'Hacer pedido y ver datos para transferir' : 'Hacer pedido';
+  b.textContent = d.pago === 'web' ? 'Pagar ' + plata(T.total) + ' con tarjeta' : C.contacto.whatsapp ? 'Pedir por WhatsApp' : 'Hacer pedido';
   return T;
 }
 
@@ -391,22 +405,27 @@ function falta(id, msg) { $('err').textContent = msg; $(id).focus(); }
 function enviar() {
   var d = datosForm();
   if (!d.nombre) return falta('nom', 'Poné tu nombre así sabemos de quién es el pedido.');
-  if (soloNumeros(d.celular).length < 8) return falta('cel', 'Dejanos tu celular para avisarte del pedido.');
+  if (!pideCelular(C, d.pago)) d.celular = '';
+  else if (soloNumeros(d.celular).length < 8) return falta('cel', 'Dejanos tu WhatsApp para avisarte del pedido.');
   if (d.entrega === 'envio' && d.direccion.length < 6) return falta('dir', 'Falta la dirección de envío.');
   if (!d.pago) { $('err').textContent = 'Elegí cómo vas a pagar.'; return; }
   $('err').textContent = ''; $('btnEnviar').disabled = true;
+  // La pestaña se abre en el mismo toque (si no, el navegador la bloquea) y después se lleva al chat con el pedido escrito.
+  var w = C.contacto.whatsapp && d.pago !== 'web' ? window.open('', '_blank') : null;
   TIENDA_API.pedir(C, d).then(function (p) {
     PED = p; refrescar(); cerrar();
-    if (p.estado === 'esperando_pago') abrirPago(p); else mostrarListo(p);
-  }).catch(function (e) { $('err').textContent = e.message; refrescar(); })
+    if (p.estado === 'esperando_pago') return abrirPago(p);
+    if (w) { w.opener = null; w.location.href = linkWa(C.contacto.whatsapp, textoPedido(p, '¡Hola! Quiero hacer este pedido:')); }
+    mostrarListo(p);
+  }).catch(function (e) { if (w) w.close(); $('err').textContent = e.message; refrescar(); })
     .then(function () { $('btnEnviar').disabled = false; });
 }
 function numPedido(p) { return String(p.id); }
 function textoPedido(p, titulo) {
   var l = [titulo, ''];
   p.items.forEach(function (i) { l.push('• ' + i.cant + ' x ' + i.nombre + ' — ' + plata(i.precio * i.cant)); });
-  l.push('', '*Total:* ' + plata(p.total),
-    '*Pago:* ' + ({ efectivo: 'Efectivo', transferencia: 'Transferencia', web: 'Tarjeta (pagado en la página)' }[p.pago] || p.pago_detalle || 'Tarjeta'),
+  l.push('', '*Total:* ' + plata(p.total) + (p.entrega === 'envio' && !p.envio && envioACoordinar(C) ? ' + envío a coordinar' : ''),
+    '*Pago:* ' + ({ efectivo: 'Efectivo', transferencia: 'Transferencia' + (C.pagos.alias ? ' (alias ' + C.pagos.alias + ')' : ''), web: 'Tarjeta (pagado en la página)' }[p.pago] || p.pago_detalle || 'Tarjeta'),
     '*Entrega:* ' + (p.entrega === 'envio' ? 'Envío — ' + p.direccion : 'Retiro en ' + (C.entrega.lugarRetiro || 'el local')),
     '*Nombre:* ' + p.nombre, '*Pedido N°:* ' + numPedido(p));
   if (p.notas) l.push('*Nota:* ' + p.notas);
@@ -414,18 +433,18 @@ function textoPedido(p, titulo) {
 }
 function mostrarListo(p) {
   var pagado = p.estado === 'pagado', transf = p.pago === 'transferencia', wa = C.contacto.whatsapp;
-  var h = '<div class="ok-ico">✓</div><h2 style="margin:0 0 4px;font:900 28px Nunito,sans-serif">' + (pagado ? '¡Pago aprobado!' : '¡Pedido hecho!') + '</h2>' +
+  var h = '<div class="ok-ico">✓</div><h2 style="margin:0 0 4px;font:900 28px Nunito,sans-serif">' + (pagado ? '¡Pago aprobado!' : (wa ? '¡Falta un paso!' : '¡Pedido hecho!')) + '</h2>' +
     '<div style="color:var(--sub)">Pedido N° <b>' + numPedido(p) + '</b> · ' + plata(p.total) + '</div>';
   if (transf) {
-    h += '<p style="margin:14px 0 0">Transferí el total a:</p><div class="alias">' + esc(C.pagos.alias || 'alias a confirmar') +
-      '<small>Alias' + (C.pagos.titular ? ' · titular ' + esc(C.pagos.titular) : '') + '</small></div>' +
-      '<p style="font-size:14px;color:var(--sub);margin:0 0 12px">Te guardamos los productos hasta que llegue la transferencia. Mandanos el comprobante por WhatsApp.</p>';
-    if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Hice este pedido y te mando el comprobante de la transferencia:')) + '">Mandar comprobante por WhatsApp</a>';
+    h += C.pagos.alias ? '<p style="margin:14px 0 0">Transferí a:</p><div class="alias">' + esc(C.pagos.alias) +
+      '<small>Alias' + (C.pagos.titular ? ' · titular ' + esc(C.pagos.titular) : '') + '</small></div>' : '<p style="margin:14px 0 0">Te pasamos el alias por WhatsApp.</p>';
+    h += '<p style="font-size:14px;color:var(--sub);margin:0 0 12px">' + (wa ? 'Tocá enviar en el WhatsApp que se abrió y después mandanos el comprobante. Si no lo mandás, en ' + (num(C.reservaMin) || 20) + ' minutos los productos vuelven a la venta.' : 'Te escribimos para coordinar.') + '</p>';
+    if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Quiero hacer este pedido:')) + '">Abrir WhatsApp de nuevo</a>';
   } else if (pagado) {
     h += '<p style="color:var(--sub)">' + (p.entrega === 'envio' ? 'Te avisamos por WhatsApp cuando despachemos tu pedido.' : 'Te avisamos por WhatsApp cuando esté listo para retirar.') + '</p>';
   } else {
-    h += '<p style="color:var(--sub)">Mandanos el pedido por WhatsApp y coordinamos ' + (p.entrega === 'envio' ? 'el envío' : 'el retiro') + '.</p>';
-    if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Quiero hacer este pedido:')) + '">Mandar pedido por WhatsApp</a>';
+    h += '<p style="color:var(--sub)">' + (wa ? 'Tocá enviar en el WhatsApp que se abrió: con ese mensaje nos llega tu pedido. Si no lo mandás, en ' + (num(C.reservaMin) || 20) + ' minutos los productos vuelven a la venta.' : 'Te escribimos para coordinar ' + (p.entrega === 'envio' ? 'el envío.' : 'el retiro.')) + '</p>';
+    if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Quiero hacer este pedido:')) + '">Abrir WhatsApp de nuevo</a>';
   }
   h += '<button class="enviar gris" onclick="$(\'mListo\').hidden=true">Seguir mirando</button>';
   $('listo').innerHTML = h; $('mListo').hidden = false;
@@ -541,7 +560,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'ArrowRight') verFoto(FOTO_I + 1);
 });
 document.addEventListener('change', function (e) { if (e.target.name === 'ent' || e.target.name === 'pago') pintarTotales(); });
-function abrir() { $('velo').classList.add('on'); $('panel').classList.add('on'); }
+function abrir() { irPaso(1); $('velo').classList.add('on'); $('panel').classList.add('on'); }
 function cerrar() { $('velo').classList.remove('on'); $('panel').classList.remove('on'); }
 
 // ---------- arranque ----------

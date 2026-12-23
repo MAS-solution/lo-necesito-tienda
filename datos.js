@@ -17,18 +17,27 @@ function fusionar(base, extra) {
   return r;
 }
 
+// Espacios de más en los nombres de categorías ("Cintos ") hacían que un producto quedara suelto en "Otros".
+function limpiarCats(c) {
+  var t = function (x) { return String(x == null ? '' : x).trim(); };
+  (c.secciones || []).forEach(function (s) { s.nombre = t(s.nombre); s.cats = (s.cats || []).map(t); });
+  (c.productos || []).forEach(function (p) { p.cat = t(p.cat); });
+  (c.promos || []).forEach(function (p) { p.cats = (p.cats || []).map(t); });
+  return c;
+}
+
 function leerContenido() {
   if (PRUEBA) {
     var g = null;
     try { g = JSON.parse(localStorage.getItem(CLAVE_PRUEBA) || 'null'); } catch (e) {}
     var base = copiar(CONTENIDO_BASE);
     if (!base.contacto.whatsapp) base.contacto.whatsapp = CFG.WA_MAS;   // solo en la prueba: para ver cómo se abre el chat
-    return Promise.resolve(fusionar(base, g));
+    return Promise.resolve(limpiarCats(fusionar(base, g)));
   }
   var url = CFG.SB_URL + '/rest/v1/tienda_sitios?id=eq.' + encodeURIComponent(CFG.TIENDA) + '&select=contenido';
   return fetch(url, { headers: { apikey: CFG.SB_KEY, Authorization: 'Bearer ' + CFG.SB_KEY }, cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (filas) { return fusionar(copiar(CONTENIDO_BASE), filas[0] && filas[0].contenido); });
+    .then(function (filas) { return limpiarCats(fusionar(copiar(CONTENIDO_BASE), filas[0] && filas[0].contenido)); });
 }
 
 function esc(s) {

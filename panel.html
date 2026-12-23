@@ -70,6 +70,16 @@ textarea{min-height:76px;resize:vertical}
 .estado-mp{font-size:.85rem;margin-top:6px}
 .estado-mp b{color:var(--amar)}
 .estado-mp b.si{color:var(--ok)}
+/* qué comprar */
+.sug{border-left:4px solid var(--ac);background:var(--ac2);border-radius:0 10px 10px 0;padding:10px 12px;margin-top:8px;font-size:.93rem}
+.sug.no{border-color:#c9c2c6;background:#f4f1f3}
+.cq h3{font-size:.95rem;margin:22px 0 2px}
+.cq .r{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:7px 0;font-size:.92rem}
+.cq .r span{flex:1;min-width:0;overflow-wrap:anywhere}
+.cq .r b{white-space:nowrap}
+.cq .r em{font-style:normal;color:var(--sub);font-size:.8rem;white-space:nowrap}
+.ejemplo{background:#fff3cd;color:#7a5a00;border-radius:10px;padding:9px 12px;font-size:.85rem;margin-top:12px}
+.ejemplo button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
 /* pedidos */
 .tabs{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
 .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;font-weight:600;font-size:.85rem;color:var(--sub);cursor:pointer}
@@ -138,6 +148,8 @@ textarea{min-height:76px;resize:vertical}
     <p class="intro">Tocá cada parte para abrirla. Los <b>pedidos</b> se atienden con sus botones. Para el resto, cambiá lo que quieras y apretá <b>Guardar cambios</b>: la tienda se actualiza al instante.</p>
     <details id="sec-pedidos" open><summary>Pedidos <span class="badge" id="nPend" hidden></span> <small>· los que entran por la tienda</small></summary>
       <div class="cuerpo"><div class="tabs" id="tabs"></div><div id="pedidos"><div class="vacio">Cargando…</div></div></div></details>
+    <details id="sec-comprar"><summary>Qué comprar <small>· lo que miran, buscan y se vende</small></summary>
+      <div class="cuerpo cq"><div class="tabs" id="cqTabs"></div><div id="comprar"><div class="vacio">Cargando…</div></div></div></details>
     <div id="secciones"></div>
     <div class="diseno">
       <h2>¿Querés cambiar el diseño?</h2>
@@ -155,9 +167,9 @@ textarea{min-height:76px;resize:vertical}
 <input type="file" id="archivo" accept="image/*" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
-<script src="config.js?v=3"></script>
-<script src="contenido.js?v=3"></script>
-<script src="datos.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="contenido.js?v=4"></script>
+<script src="datos.js?v=4"></script>
 <script>
 var C = null, sucio = false, sb = null, STOCK = {}, CAMBIOS_STOCK = {}, PEDIDOS = [], filtroPed = 'atender';
 function $(id) { return document.getElementById(id); }
@@ -351,6 +363,90 @@ function cargarStock() {
   return PANEL_API.stock(sb).then(function (m) { STOCK = m; if (C) repintarProductos(); });
 }
 
+// ---------- qué comprar ----------
+var CQ_DIAS = 30, CQ_EJEMPLO = null;   // CQ_EJEMPLO: null = decidir solo (en modo prueba, ejemplo si todavía no hay datos)
+// Datos INVENTADOS, solo para mostrar cómo queda. Nunca se usan en la tienda real.
+var EJEMPLO = {
+  inicio: '2000-01-01',
+  conteo: {
+    visto: { m2: 41, r2: 37, c3: 29, m1: 26, b1: 22, a4: 19, c5: 17, p4: 12, b16: 9, b13: 2, v1: 1 },
+    carrito: { m2: 9, r2: 8, c3: 5, b1: 4, a4: 2 },
+    busca: { 'mochila': 23, 'riñonera negra': 14, 'mochila notebook': 11, 'cinto': 9, 'billetera hombre': 7, 'cartera negra': 6 },
+    sin: { 'mochila notebook': 11, 'cinto': 9, 'billetera hombre': 7 }, agotado: { 'riñonera negra': 14 }
+  },
+  vendido: { m2: 4, r2: 3, b1: 3, c3: 2, a4: 1 },
+  stock: { m2: 0, r2: 0, b1: 1, c3: 1 },
+  ml: { 'Mochilas': ['mochila notebook', 'mochila urbana mujer', 'mochila antirrobo'], 'Riñoneras': ['riñonera negra', 'riñonera deportiva', 'riñonera cuero'], 'Billeteras': ['billetera hombre', 'billetera mujer', 'tarjetero'] }
+};
+function mayores(m, n) { return Object.keys(m || {}).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }).slice(0, n); }
+function veces(n) { return n + (n === 1 ? ' vez' : ' veces'); }
+function vendio(n) { return n === 1 ? 'se vendió 1' : 'se vendieron ' + n; }
+function cargarComprar() {
+  var dias = CQ_DIAS;
+  $('cqTabs').innerHTML = [[7, '7 días'], [30, '30 días'], [90, '3 meses']].map(function (t) { return '<button data-periodo="' + t[0] + '" class="' + (dias === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('');
+  return PANEL_API.compras(sb, dias).then(function (d) {
+    if (dias !== CQ_DIAS || !C) return;
+    var ej = PRUEBA && (CQ_EJEMPLO === null ? !d.inicio : CQ_EJEMPLO);
+    pintarComprar(ej ? EJEMPLO : d, ej);
+  }).catch(function (e) {
+    $('comprar').innerHTML = '<div class="vacio">' + (/tienda_resumen_compras/.test(e.message) ? 'Esta parte todavía no está activada.' : 'No se pudo cargar: ' + esc(e.message)) + '</div>';
+  });
+}
+function pintarComprar(d, ej) {
+  var co = d.conteo || {}, visto = co.visto || {}, carrito = co.carrito || {}, vend = d.vendido || {};
+  var st = function (id) { return d.stock && id in d.stock ? d.stock[id] : (STOCK[id] || 0); };
+  var ps = C.productos.filter(function (p) { return !p.oculto; }), porId = {};
+  C.productos.forEach(function (p) { porId[p.id] = p; });
+  var diasReg = d.inicio ? Math.round((new Date(diaCba(Date.now())) - new Date(d.inicio)) / 864e5) + 1 : 0;
+  // lo que buscaron y hoy ya hay, no se muestra como faltante
+  var hay = function (q) { return ps.filter(function (p) { return coincide(p, q); }); };
+  var tengo = function (q) { var l = hay(q); return !l.length ? 'no tenés' : l.some(function (p) { return st(p.id) > 0; }) ? '' : 'sin stock'; };
+  var faltan = mayores(co.sin, 50).filter(function (x) { return !hay(x[0]).length; }).slice(0, 8);
+  var agot = ps.filter(function (p) { return st(p.id) <= 0 && (vend[p.id] || visto[p.id]); })
+    .sort(function (a, b) { return (vend[b.id] || 0) - (vend[a.id] || 0) || (visto[b.id] || 0) - (visto[a.id] || 0); });
+  // "no se mueve": recién con 30 días anotados, y sin contar productos cargados hace menos de 30 días (el id nuevo lleva la fecha)
+  var nuevo = function (p) { return /^p[a-z0-9]{8}$/.test(p.id) && Date.now() - parseInt(p.id.slice(1), 36) < 30 * 864e5; };
+  var quietos = CQ_DIAS >= 30 && diasReg >= 30 ? ps.filter(function (p) { return st(p.id) > 0 && !vend[p.id] && !carrito[p.id] && !nuevo(p); })
+    .sort(function (a, b) { return (visto[a.id] || 0) - (visto[b.id] || 0); }) : [];
+
+  var sug = [];
+  agot.filter(function (p) { return vend[p.id] || visto[p.id] >= 5; }).slice(0, 3).forEach(function (p) {
+    sug.push('<b>Reponé ' + esc(p.nombre) + '.</b> No te queda' + (vend[p.id] ? ', ' + vendio(vend[p.id]) : '') + (visto[p.id] ? ' y lo miraron ' + veces(visto[p.id]) : '') + '.');
+  });
+  faltan.filter(function (x) { return x[1] >= 2; }).slice(0, 3).forEach(function (x) {
+    var enMl = d.ml && Object.keys(d.ml).some(function (k) { return d.ml[k].indexOf(x[0]) >= 0; });
+    sug.push('<b>Buscan “' + esc(x[0]) + '” y no tenés.</b> Lo buscaron ' + veces(x[1]) + (enMl ? ' y también está entre lo más buscado de Mercado Libre' : '') + '.');
+  });
+  ps.filter(function (p) { return st(p.id) === 1 && vend[p.id] >= 2; }).slice(0, 2).forEach(function (p) {
+    sug.push('<b>Te queda 1 de ' + esc(p.nombre) + '.</b> Ya ' + vendio(vend[p.id]) + '.');
+  });
+
+  var bloque = function (t, ayuda, filas, vacio) { return '<h3>' + t + '</h3>' + (ayuda ? '<div class="ayuda">' + ayuda + '</div>' : '') + (filas.length ? filas.join('') : '<div class="vacio">' + vacio + '</div>'); };
+  var fila = function (t, n, extra) { return '<div class="r"><span>' + esc(t) + '</span>' + (extra ? '<em>' + extra + '</em>' : '') + '<b>' + n + '</b></div>'; };
+  var quedan = function (id) { return st(id) > 0 ? 'quedan ' + st(id) : 'sin stock'; };
+  var deProd = function (m, n) { return mayores(m, 100).filter(function (x) { return porId[x[0]]; }).slice(0, n); };
+  var h = '';
+  if (ej) h += '<div class="ejemplo"><b>Datos de ejemplo, inventados.</b> Es para ver cómo queda. <button data-ejemplo="0">Ver los de este navegador</button></div>';
+  else if (PRUEBA) h += '<div class="ejemplo">Datos de este navegador en modo prueba. <button data-ejemplo="1">Ver con datos de ejemplo</button></div>';
+  if (!ej && diasReg < 30) h += '<div class="ayuda" style="margin-top:12px">' + (diasReg ? 'Se empezó a contar hace ' + (diasReg === 1 ? '1 día' : diasReg + ' días') + '. ' : 'Todavía no hay visitas anotadas. ') + 'Esperá un mes antes de decidir compras grandes con esto.</div>';
+  h += '<h3>Para tu próxima compra</h3>' + (sug.length ? sug.map(function (t) { return '<div class="sug">' + t + '</div>'; }).join('') : '<div class="vacio">Todavía no hay datos suficientes para sugerirte algo.</div>');
+  if (quietos.length) h += '<div class="sug no"><b>Por ahora no repongas:</b> ' + quietos.slice(0, 4).map(function (p) { return esc(p.nombre); }).join(', ') + '. No se vendieron en la tienda ni los pusieron en el carrito.</div>';
+  h += bloque('Buscaron y no encontraron', 'Lo que escriben en el buscador de la tienda y no tenés.', faltan.map(function (x) { return fila(x[0], veces(x[1])); }), 'Nada por ahora.');
+  h += bloque('Lo más vendido', 'Cuenta los pedidos confirmados en la tienda. Lo que vendés por afuera no aparece.', deProd(vend, 8).map(function (x) { return fila(porId[x[0]].nombre, x[1], quedan(x[0])); }), 'Sin ventas en este tiempo.');
+  h += bloque('Lo más mirado', 'Cuántas visitas abrieron el producto para ver las fotos.', deProd(visto, 8).map(function (x) { return fila(porId[x[0]].nombre, x[1], quedan(x[0])); }), 'Sin visitas en este tiempo.');
+  h += bloque('Lo más buscado en tu tienda', '', mayores(co.busca, 8).map(function (x) { return fila(x[0], veces(x[1]), tengo(x[0])); }), 'Nadie usó el buscador en este tiempo.');
+  if (d.ml) h += '<h3>Lo más buscado en Mercado Libre <small class="ayuda">(ejemplo, todavía sin conectar)</small></h3>' + Object.keys(d.ml).map(function (k) {
+    return '<label>' + esc(k) + '</label>' + d.ml[k].map(function (q, i) { return fila((i + 1) + '. ' + q, tengo(q) || 'tenés'); }).join('');
+  }).join('');
+  $('comprar').innerHTML = h;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-periodo],[data-ejemplo]');
+  if (!b) return;
+  if (b.dataset.periodo) CQ_DIAS = +b.dataset.periodo; else CQ_EJEMPLO = b.dataset.ejemplo === '1';
+  cargarComprar();
+});
+
 // ---------- eventos ----------
 // Si cambia el nombre de una categoría, los productos y promos que la usaban la siguen.
 function renombrarCat(viejo, nuevo) {
@@ -405,6 +501,7 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('toggle', function (e) {
   if (e.target.open && e.target.querySelector('#versiones')) cargarVersiones();
+  if (e.target.open && e.target.id === 'sec-comprar') cargarComprar();
 }, true);
 window.addEventListener('beforeunload', function (e) { if (sucio) { e.preventDefault(); e.returnValue = ''; } });
 

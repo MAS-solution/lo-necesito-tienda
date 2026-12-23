@@ -217,9 +217,9 @@ footer a{color:var(--sub)}
 <div class="modal" id="mFicha" hidden onclick="if(event.target===this)cerrarFicha()"><div class="caja ficha" id="ficha"></div></div>
 <div class="modal" id="mListo" hidden><div class="caja" style="padding:26px 24px;text-align:center" id="listo"></div></div>
 
-<script src="config.js?v=3"></script>
-<script src="contenido.js?v=3"></script>
-<script src="datos.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="contenido.js?v=4"></script>
+<script src="datos.js?v=4"></script>
 <script>
 var C = null, OC = { stock: {}, otros: {}, mio: {} }, desfase = 0, cat = 'Todo', sec = 'Todo', busca = '', PED = null;
 function $(id) { return document.getElementById(id); }
@@ -242,6 +242,7 @@ function cambiarCant(pid, delta) {
   var quiero = Math.max(0, miCant(pid) + delta);
   TIENDA_API.reservar(C, pid, quiero).then(function (o) {
     recibir(o);
+    if (delta > 0 && miCant(pid)) anotar([{ tipo: 'carrito', clave: pid }]);
     if (delta > 0 && miCant(pid) < quiero) aviso('No quedan más unidades disponibles de este producto.');
   }).catch(function (e) { aviso('No se pudo actualizar el carrito: ' + e.message); })
     .then(function () { ocupado = false; });
@@ -307,8 +308,7 @@ function opciones(nombre, l) {
 }
 function pintarGrilla() {
   if (!C) return;
-  var q = busca.toLowerCase();
-  var ps = visibles().filter(function (p) { return pasaFiltro(p) && (p.nombre + ' ' + (p.desc || '') + ' ' + p.cat).toLowerCase().indexOf(q) >= 0; });
+  var ps = visibles().filter(function (p) { return pasaFiltro(p) && coincide(p, busca); });
   $('grilla').innerHTML = ps.map(function (p) {
     var d = disponible(p.id), otros = OC.otros[p.id] || 0, mio = miCant(p.id), desc = descuentoDe(C, p.cat), fin = precioFinal(C, p);
     var nf = fotosDe(p).length;
@@ -333,7 +333,7 @@ function botonAgregar(p) {
 }
 // ---------- ficha del producto: todas las fotos, descripción y medidas ----------
 var FICHA = null, FOTO_I = 0;
-function abrirFicha(pid) { FICHA = pid; FOTO_I = 0; pintarFicha(); $('mFicha').hidden = false; document.body.style.overflow = 'hidden'; }
+function abrirFicha(pid) { anotar([{ tipo: 'visto', clave: pid }]); FICHA = pid; FOTO_I = 0; pintarFicha(); $('mFicha').hidden = false; document.body.style.overflow = 'hidden'; }
 function cerrarFicha() { FICHA = null; $('mFicha').hidden = true; document.body.style.overflow = ''; }
 function verFoto(i) { var n = fotosDe(prod(FICHA)).length; FOTO_I = (i + n) % n; pintarFicha(); }
 function pintarFicha() {
@@ -540,6 +540,18 @@ function montarBrick(p) {
   }).catch(function (e) { $('brick').textContent = e.message; });
 }
 
+// ---------- qué buscan (anónimo): se anota cuando dejan de escribir, mirando TODA la tienda y no solo la sección elegida ----------
+var tBusca = null;
+function anotarBusqueda() {
+  clearTimeout(tBusca);
+  var q = normal(busca).slice(0, 40).trim();
+  if (!C || q.length < 3 || /[0-9]{5,}/.test(q) || busca.indexOf('@') >= 0) return;
+  var l = visibles().filter(function (p) { return coincide(p, q); }), ev = [{ tipo: 'busca', clave: q }];
+  if (!l.length) ev.push({ tipo: 'sin', clave: q });
+  else if (!l.some(function (p) { return (OC.stock[p.id] || 0) > 0; })) ev.push({ tipo: 'agotado', clave: q });
+  anotar(ev);
+}
+
 // ---------- eventos ----------
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-agregar],[data-mas],[data-menos],[data-cat],[data-sec],[data-ver],[data-foto-i]');
@@ -552,7 +564,8 @@ document.addEventListener('click', function (e) {
   if (b.dataset.mas) cambiarCant(b.dataset.mas, 1);
   if (b.dataset.menos) cambiarCant(b.dataset.menos, -1);
 });
-document.addEventListener('input', function (e) { if (e.target.id === 'buscar') { busca = e.target.value; pintarGrilla(); } });
+document.addEventListener('input', function (e) { if (e.target.id === 'buscar') { busca = e.target.value; pintarGrilla(); clearTimeout(tBusca); tBusca = setTimeout(anotarBusqueda, 3000); } });
+document.addEventListener('change', function (e) { if (e.target.id === 'buscar') anotarBusqueda(); });
 document.addEventListener('keydown', function (e) {
   if (!FICHA) return;
   if (e.key === 'Escape') cerrarFicha();

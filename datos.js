@@ -138,6 +138,35 @@ function moverStockLocal(d, p, signo) {
   p.stock_descontado = signo < 0;
 }
 
+// ---------- buscador: por palabras sueltas, sin importar acentos, orden ni plurales ----------
+function normal(t) {
+  return String(t || '').toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ')
+    .replace(/[^a-z0-9ñ]+/g, ' ').trim();
+}
+function coincide(p, q) {
+  var t = normal(p.nombre + ' ' + (p.desc || '') + ' ' + p.cat).replace(/ñ/g, 'n');
+  return normal(q).replace(/ñ/g, 'n').split(' ').every(function (w) { return t.indexOf(w.length > 3 ? w.replace(/s$/, '') : w) >= 0; });
+}
+
+// ---------- "Qué comprar": conteo anónimo por día (sql/tienda_que_comprar.sql) ----------
+function diaCba(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Cordoba' }); }
+// Cada cosa se cuenta una sola vez por visita. No cuenta a la dueña (navegador con la sesión del panel abierta).
+function anotar(eventos) {
+  if (!PRUEBA && localStorage.getItem('ln-panel')) return;
+  var ya = {};
+  try { ya = JSON.parse(sessionStorage.getItem('ln-anotado') || '{}'); } catch (e) {}
+  var l = eventos.filter(function (e) { var k = e.tipo + '|' + e.clave; if (ya[k]) return false; ya[k] = 1; return true; });
+  if (!l.length) return;
+  sessionStorage.setItem('ln-anotado', JSON.stringify(ya));
+  if (!PRUEBA) { rpc('tienda_anotar', { t: CFG.TIENDA, e: l }).catch(function () {}); return; }   // si falla, la tienda sigue igual
+  var d = dbLocal(), hoy = diaCba(Date.now()); d.conteo = d.conteo || [];
+  l.forEach(function (e) {
+    var f = d.conteo.filter(function (x) { return x.dia === hoy && x.tipo === e.tipo && x.clave === e.clave; })[0];
+    if (f) f.n++; else d.conteo.push({ dia: hoy, tipo: e.tipo, clave: e.clave, n: 1 });
+  });
+  dbGuardar(d);
+}
+
 // ---------- lo que usa la TIENDA ----------
 var SESION = sessionStorage.getItem('ln-sesion') || (function () {
   var s = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '');
@@ -206,6 +235,20 @@ var TIENDA_API = {
 
 // ---------- lo que usa el PANEL (sb = cliente de supabase-js con la sesión de Leysa) ----------
 var PANEL_API = {
+  // {inicio: 'AAAA-MM-DD'|null, conteo: {visto|carrito|busca|sin|agotado: {clave: n}}, vendido: {producto: n}}
+  compras: function (sb, dias) {
+    if (!PRUEBA) return sb.rpc('tienda_resumen_compras', { t: CFG.TIENDA, dias: dias }).then(function (r) { if (r.error) throw r.error; return r.data; });
+    var d = dbLocal(), desde = diaCba(Date.now() - (dias - 1) * 864e5), r = { inicio: null, conteo: {}, vendido: {} };
+    (d.conteo || []).forEach(function (x) {
+      if (!r.inicio || x.dia < r.inicio) r.inicio = x.dia;
+      if (x.dia >= desde) { var m = r.conteo[x.tipo] = r.conteo[x.tipo] || {}; m[x.clave] = (m[x.clave] || 0) + x.n; }
+    });
+    d.pedidos.forEach(function (p) {
+      if (['pagado', 'confirmado', 'entregado'].indexOf(p.estado) >= 0 && diaCba(new Date(p.creado).getTime()) >= desde)
+        p.items.forEach(function (i) { r.vendido[i.id] = (r.vendido[i.id] || 0) + i.cant; });
+    });
+    return Promise.resolve(r);
+  },
   stock: function (sb) {
     if (PRUEBA) return Promise.resolve(copiar(dbLocal().stock));
     return sb.from('tienda_stock').select('producto,stock').eq('tienda_id', CFG.TIENDA).then(function (r) {

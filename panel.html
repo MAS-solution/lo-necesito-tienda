@@ -186,9 +186,9 @@ textarea{min-height:76px;resize:vertical}
 <input type="file" id="archivo" accept="image/*" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
-<script src="config.js?v=6"></script>
-<script src="contenido.js?v=6"></script>
-<script src="datos.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="contenido.js?v=7"></script>
+<script src="datos.js?v=7"></script>
 <script>
 var C = null, sucio = false, sb = null, STOCK = {}, CAMBIOS_STOCK = {}, PEDIDOS = [], filtroPed = 'atender';
 function $(id) { return document.getElementById(id); }
@@ -304,7 +304,8 @@ var SECCIONES = [
   { t: 'Entrega', d: 'retiro y envíos', h: function () {
     return tilde('entrega.retiro', 'Retiro') + campo('entrega.lugarRetiro', 'Dónde se retira', { ph: 'Villa de Soto' }) +
       '<div style="margin-top:14px">' + tilde('entrega.envio', 'Envío') + tilde('entrega.aCoordinar', 'El costo del envío se coordina por WhatsApp (no se suma al total)') + '</div>' +
-      '<div class="dos"><div>' + campo('entrega.costoEnvio', 'Costo del envío ($)', { num: true, ayuda: 'Solo se cobra si destildás lo de arriba. 0 = gratis' }) + '</div><div>' + campo('entrega.textoEnvio', 'Texto', { ph: 'Envíos a todo el país' }) + '</div></div>' +
+      '<div class="dos"><div>' + campo('entrega.costoEnvio', 'Costo del envío ($)', { num: true, ayuda: 'Solo se cobra si destildás lo de arriba. 0 = gratis' }) + '</div><div>' + campo('entrega.textoEnvio', 'Texto', { ph: 'Envíos solo dentro de Córdoba', ayuda: 'Se muestra al pedir la dirección. Antes de vender a otras provincias, consultalo con tu contador.' }) + '</div></div>' +
+      campo('entrega.gratisEn', 'Localidad con envío gratis', { ph: 'Villa de Soto', ayuda: 'Se usa cuando el costo se coordina por WhatsApp. Vacío = se coordina siempre.' }) +
       campo('reservaMin', 'Minutos que se guarda el carrito', { num: true, ayuda: 'Mientras alguien tiene un producto en el carrito, nadie más lo puede comprar. Si no hace el pedido en este tiempo, se libera. Cuando ya hizo el pedido, queda apartado hasta que lo confirmes o lo canceles.' });
   } },
   { t: 'Portada y contacto', d: 'textos, WhatsApp, Instagram', h: function () {

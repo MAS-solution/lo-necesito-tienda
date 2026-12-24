@@ -175,7 +175,7 @@ footer a{color:var(--sub)}
       <div class="f"><label for="nom">Tu nombre</label><input id="nom" autocomplete="name"></div>
       <div class="f" id="fCel" hidden><label for="cel">Tu WhatsApp, para avisarte del pedido</label><input id="cel" type="tel" autocomplete="tel" placeholder="351 123-4567"></div>
       <div class="f" id="fEnt"><span class="lab">Entrega</span><div class="opc" id="opEnt"></div></div>
-      <div class="f" id="fDir" hidden><label for="dir">Dirección de envío</label><input id="dir" autocomplete="street-address" placeholder="Calle, número, localidad, código postal"><small id="dirZona" style="color:var(--sub)"></small></div>
+      <div class="f" id="fDir" hidden><label for="loc">¿A dónde lo enviamos?</label><input id="loc" autocomplete="address-level2" placeholder="Localidad"><small id="dirZona" style="display:block;margin:5px 0 8px;color:var(--sub)"></small><input id="dir" autocomplete="street-address" aria-label="Calle y número" placeholder="Calle y número"></div>
       <div class="f"><span class="lab">Forma de pago</span><div class="opc" id="opPago"></div></div>
       <div class="f" id="fTarjeta" hidden><label for="tarjeta">Tarjeta y cuotas</label><select id="tarjeta" onchange="pintarTotales()"></select></div>
       <button class="volver" id="btnNota" onclick="this.hidden=true;$('fNota').hidden=false;$('notas').focus()">+ Agregar una nota</button>
@@ -217,9 +217,9 @@ footer a{color:var(--sub)}
 <div class="modal" id="mFicha" hidden onclick="if(event.target===this)cerrarFicha()"><div class="caja ficha" id="ficha"></div></div>
 <div class="modal" id="mListo" hidden><div class="caja" style="padding:26px 24px;text-align:center" id="listo"></div></div>
 
-<script src="config.js?v=7"></script>
-<script src="contenido.js?v=7"></script>
-<script src="datos.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="contenido.js?v=8"></script>
+<script src="datos.js?v=8"></script>
 <script>
 var C = null, OC = { stock: {}, otros: {}, mio: {} }, desfase = 0, cat = 'Todo', sec = 'Todo', busca = '', PED = null;
 function $(id) { return document.getElementById(id); }
@@ -266,7 +266,7 @@ function pintarFijo() {
   // opciones de entrega y pago
   var ent = [];
   if (C.entrega.retiro) ent.push(['retiro', 'Retiro', C.entrega.lugarRetiro || '']);
-  if (C.entrega.envio) ent.push(['envio', 'Envío', envioACoordinar(C) ? (C.entrega.gratisEn ? 'gratis en ' + C.entrega.gratisEn : 'costo a coordinar') : num(C.entrega.costoEnvio) ? plata(C.entrega.costoEnvio) : 'gratis']);
+  if (C.entrega.envio) ent.push(['envio', 'Envío', envioACoordinar(C) ? 'consultar' : num(C.entrega.costoEnvio) ? plata(C.entrega.costoEnvio) : 'gratis']);
   $('opEnt').innerHTML = opciones('ent', ent); $('fEnt').hidden = ent.length < 2;
   var pagos = [];
   if (C.pagos.efectivo) pagos.push(['efectivo', 'Efectivo', '']);
@@ -376,13 +376,14 @@ function pintarCarrito() {
 }
 function valor(n) { var e = document.querySelector('[name=' + n + ']:checked'); return e ? e.value : ''; }
 function datosForm() {
-  return { nombre: $('nom').value.trim(), celular: $('cel').value.trim(), direccion: $('dir').value.trim(), notas: $('notas').value.trim(),
+  return { nombre: $('nom').value.trim(), celular: $('cel').value.trim(), direccion: [$('dir').value.trim(), $('loc').value.trim()].filter(Boolean).join(' · '), notas: $('notas').value.trim(),
     entrega: valor('ent') || (C.entrega.envio && !C.entrega.retiro ? 'envio' : 'retiro'), pago: valor('pago'), tarjeta: +$('tarjeta').value || 0 };
 }
 function pintarTotales() {
   var d = datosForm(), T = calcular(C, lineas(), d);
   $('fDir').hidden = d.entrega !== 'envio';
-  $('dirZona').textContent = C.entrega.textoEnvio || '';
+  var loc = $('loc').value.trim(), gratis = envioGratis(C, loc);
+  $('dirZona').textContent = !loc || !envioACoordinar(C) ? C.entrega.textoEnvio || '' : gratis ? 'Envío gratis ✓' : 'Coordinamos entrega y costo por WhatsApp. ' + (C.entrega.textoEnvio || '');
   $('fTarjeta').hidden = d.pago !== 'tarjeta';
   $('fCel').hidden = !pideCelular(C, d.pago);
   var b = $('btnEnviar');
@@ -392,7 +393,7 @@ function pintarTotales() {
   }
   var t = d.pago === 'tarjeta' ? C.pagos.tarjetas[d.tarjeta] : null, cuotas = t ? num(t.cuotas) : 0;
   $('totales').innerHTML = '<div class="tot"><span>Productos</span><span>' + plata(T.subtotal) + '</span></div>' +
-    (d.entrega === 'envio' ? '<div class="tot"><span>Envío</span><span>' + (envioACoordinar(C) ? (C.entrega.gratisEn ? 'gratis en ' + esc(C.entrega.gratisEn) + ', al resto a coordinar' : 'a coordinar por WhatsApp') : T.envio ? plata(T.envio) : 'gratis') + '</span></div>' : '') +
+    (d.entrega === 'envio' ? '<div class="tot"><span>Envío</span><span>' + (envioACoordinar(C) ? (gratis ? 'gratis' : loc ? 'a coordinar' : 'consultar') : T.envio ? plata(T.envio) : 'gratis') + '</span></div>' : '') +
     (T.recargo ? '<div class="tot"><span>' + (d.pago === 'web' ? 'Recargo pago con tarjeta' : 'Recargo tarjeta') + '</span><span>' + plata(T.recargo) + '</span></div>' : '') +
     '<div class="tot big"><span>Total</span><span>' + plata(T.total) + '</span></div>' +
     (cuotas > 1 ? '<div class="tot"><span>' + cuotas + ' cuotas de</span><span>' + plata(T.total / cuotas) + '</span></div>' : '');
@@ -408,7 +409,8 @@ function enviar() {
   if (!d.nombre) return falta('nom', 'Poné tu nombre así sabemos de quién es el pedido.');
   if (!pideCelular(C, d.pago)) d.celular = '';
   else if (soloNumeros(d.celular).length < 8) return falta('cel', 'Dejanos tu WhatsApp para avisarte del pedido.');
-  if (d.entrega === 'envio' && d.direccion.length < 6) return falta('dir', 'Falta la dirección de envío.');
+  if (d.entrega === 'envio' && $('loc').value.trim().length < 3) return falta('loc', 'Poné la localidad del envío.');
+  if (d.entrega === 'envio' && $('dir').value.trim().length < 3) return falta('dir', 'Falta la calle y el número.');
   if (!d.pago) { $('err').textContent = 'Elegí cómo vas a pagar.'; return; }
   $('err').textContent = ''; $('btnEnviar').disabled = true;
   // La pestaña se abre en el mismo toque (si no, el navegador la bloquea) y después se lleva al chat con el pedido escrito.
@@ -425,7 +427,7 @@ function numPedido(p) { return String(p.id); }
 function textoPedido(p, titulo) {
   var l = [titulo, ''];
   p.items.forEach(function (i) { l.push('• ' + i.cant + ' x ' + i.nombre + ' — ' + plata(i.precio * i.cant)); });
-  l.push('', '*Total:* ' + plata(p.total) + (p.entrega === 'envio' && !p.envio && envioACoordinar(C) ? (C.entrega.gratisEn ? ' + envío (gratis en ' + C.entrega.gratisEn + ', al resto a coordinar)' : ' + envío a coordinar') : ''),
+  l.push('', '*Total:* ' + plata(p.total) + (p.entrega === 'envio' && !p.envio && envioACoordinar(C) ? (envioGratis(C, String(p.direccion || '').split(' · ').pop()) ? ' (envío gratis)' : ' + envío a coordinar') : ''),
     '*Pago:* ' + ({ efectivo: 'Efectivo', transferencia: 'Transferencia' + (C.pagos.alias ? ' (alias ' + C.pagos.alias + ')' : ''), web: 'Tarjeta (pagado en la página)' }[p.pago] || p.pago_detalle || 'Tarjeta'),
     '*Entrega:* ' + (p.entrega === 'envio' ? 'Envío — ' + p.direccion : 'Retiro en ' + (C.entrega.lugarRetiro || 'el local')),
     '*Nombre:* ' + p.nombre, '*Pedido N°:* ' + numPedido(p));
@@ -567,6 +569,7 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) { if (e.target.id === 'buscar') { busca = e.target.value; pintarGrilla(); clearTimeout(tBusca); tBusca = setTimeout(anotarBusqueda, 3000); } });
 document.addEventListener('change', function (e) { if (e.target.id === 'buscar') anotarBusqueda(); });
+document.addEventListener('input', function (e) { if (e.target.id === 'loc') pintarTotales(); });
 document.addEventListener('keydown', function (e) {
   if (!FICHA) return;
   if (e.key === 'Escape') cerrarFicha();

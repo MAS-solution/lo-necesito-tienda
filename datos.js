@@ -81,6 +81,12 @@ function descuentoDe(c, cat) {
 function precioFinal(c, p) { return Math.round(num(p.precio) * (1 - descuentoDe(c, p.cat) / 100)); }
 
 function envioACoordinar(c) { return c.entrega.aCoordinar !== false; }   // el costo se arregla por WhatsApp: no se suma
+// ¿La localidad que escribió es la del envío gratis? "Villa de Soto", "villa soto", "Soto, Córdoba" y "Soto 5284" valen igual.
+function envioGratis(c, loc) {
+  function n(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').replace(/\b(villa|de|cp|cordoba|cba|argentina)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
+  var g = n(c.entrega.gratisEn);
+  return envioACoordinar(c) && !!g && n(loc) === g;
+}
 // El cliente nos escribe por WhatsApp, así que el celular solo hace falta si no hay WhatsApp cargado o si paga en la página.
 function pideCelular(c, pago) { return !soloNumeros(c.contacto.whatsapp) || pago === 'web'; }
 // lineas: [{p, cant}] · d: {entrega:'retiro'|'envio', pago:'efectivo'|'transferencia'|'tarjeta'|'web', tarjeta: índice}

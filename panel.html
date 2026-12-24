@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:,">
+<link rel="icon" href="img/panel-192.png">
+<link rel="apple-touch-icon" href="img/panel-180.png">
+<link rel="manifest" href="panel.webmanifest">
+<meta name="apple-mobile-web-app-title" content="lo necesito.">
 <title>Panel · lo necesito.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,6 +83,13 @@ textarea{min-height:76px;resize:vertical}
 .cq .r em{font-style:normal;color:var(--sub);font-size:.8rem;white-space:nowrap}
 .ejemplo{background:#fff3cd;color:#7a5a00;border-radius:10px;padding:9px 12px;font-size:.85rem;margin-top:12px}
 .ejemplo button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+/* avisos de pedidos */
+.avisos{background:var(--ac2);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:.9rem}
+.avisos.si{background:#e9f7ef}
+.avisos ol{margin:6px 0 0 20px}
+.avisos .ctrl{margin-top:10px}
+.avisos .mal{color:var(--rojo);margin-top:8px}
+.ped.tocado{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
 /* pedidos */
 .tabs{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
 .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;font-weight:600;font-size:.85rem;color:var(--sub);cursor:pointer}
@@ -156,7 +166,7 @@ textarea{min-height:76px;resize:vertical}
   <div class="wrap">
     <p class="intro">Tocá cada parte para abrirla. Los <b>pedidos</b> se atienden con sus botones. Para el resto, cambiá lo que quieras y apretá <b>Guardar cambios</b>: la tienda se actualiza al instante.</p>
     <details id="sec-pedidos" open><summary>Pedidos <span class="badge" id="nPend" hidden></span> <small>· los que entran por la tienda</small></summary>
-      <div class="cuerpo"><div class="tabs" id="tabs"></div><div id="pedidos"><div class="vacio">Cargando…</div></div></div></details>
+      <div class="cuerpo"><div id="avisos"></div><div class="tabs" id="tabs"></div><div id="pedidos"><div class="vacio">Cargando…</div></div></div></details>
     <details id="sec-comprar"><summary>Qué comprar <small>· lo que miran, buscan y se vende</small></summary>
       <div class="cuerpo cq"><div class="tabs" id="cqTabs"></div><div id="comprar"><div class="vacio">Cargando…</div></div></div></details>
     <div id="secciones"></div>
@@ -176,9 +186,9 @@ textarea{min-height:76px;resize:vertical}
 <input type="file" id="archivo" accept="image/*" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
-<script src="config.js?v=5"></script>
-<script src="contenido.js?v=5"></script>
-<script src="datos.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="contenido.js?v=6"></script>
+<script src="datos.js?v=6"></script>
 <script>
 var C = null, sucio = false, sb = null, STOCK = {}, CAMBIOS_STOCK = {}, PEDIDOS = [], filtroPed = 'atender';
 function $(id) { return document.getElementById(id); }
@@ -295,7 +305,7 @@ var SECCIONES = [
     return tilde('entrega.retiro', 'Retiro') + campo('entrega.lugarRetiro', 'Dónde se retira', { ph: 'Villa de Soto' }) +
       '<div style="margin-top:14px">' + tilde('entrega.envio', 'Envío') + tilde('entrega.aCoordinar', 'El costo del envío se coordina por WhatsApp (no se suma al total)') + '</div>' +
       '<div class="dos"><div>' + campo('entrega.costoEnvio', 'Costo del envío ($)', { num: true, ayuda: 'Solo se cobra si destildás lo de arriba. 0 = gratis' }) + '</div><div>' + campo('entrega.textoEnvio', 'Texto', { ph: 'Envíos a todo el país' }) + '</div></div>' +
-      campo('reservaMin', 'Minutos que se guarda el carrito', { num: true, ayuda: 'Mientras alguien tiene un producto en el carrito, nadie más lo puede comprar. Si no hace el pedido en este tiempo, se libera. Vale también para el pedido hecho que todavía no confirmaste.' });
+      campo('reservaMin', 'Minutos que se guarda el carrito', { num: true, ayuda: 'Mientras alguien tiene un producto en el carrito, nadie más lo puede comprar. Si no hace el pedido en este tiempo, se libera. Cuando ya hizo el pedido, queda apartado hasta que lo confirmes o lo canceles.' });
   } },
   { t: 'Portada y contacto', d: 'textos, WhatsApp, Instagram', h: function () {
     return campo('contacto.whatsapp', 'Tu WhatsApp', { tipo: 'tel', ph: '351 123-4567', ayuda: 'Con característica, sin 0 ni 15. Ahí te llegan los pedidos y los comprobantes.' }) +
@@ -332,7 +342,7 @@ var PAGO = { efectivo: 'Efectivo', transferencia: 'Transferencia', web: 'Tarjeta
 function esperandoVencido(p) { return p.estado === 'esperando_pago' && Date.now() - new Date(p.creado).getTime() > 30 * 60000; }
 function paraAtender(p) { return ['pendiente', 'pagado', 'confirmado'].indexOf(p.estado) >= 0 || (p.estado === 'esperando_pago' && !esperandoVencido(p)); }
 function cargarPedidos() {
-  return PANEL_API.pedidos(sb).then(function (l) { PEDIDOS = l; pintarPedidos(); })
+  return PANEL_API.pedidos(sb).then(function (l) { PEDIDOS = l; pintarPedidos(); sonarSiHayNuevo(); irAlPedido(); })
     .catch(function (e) { $('pedidos').innerHTML = '<div class="vacio">No se pudieron cargar los pedidos: ' + esc(e.message) + '</div>'; });
 }
 // Foto y descripción salen del producto como está hoy en la tienda (hay varios con el mismo nombre).
@@ -363,7 +373,7 @@ function pintarPedidos() {
     if (p.estado === 'pagado' || p.estado === 'confirmado') b = '<button class="btn2 ac" data-est="' + p.id + '|entregado">Marcar entregado</button><button class="btn2 peligro" data-est="' + p.id + '|cancelado">Cancelar (devuelve stock)</button>';
     if (p.estado === 'cancelado' || p.estado === 'entregado') b = '<button class="btn2" data-est="' + p.id + '|' + (p.estado === 'entregado' ? 'confirmado' : 'pendiente') + '">Deshacer</button>';
     var tel = soloNumeros(p.celular);
-    return '<div class="ped"><div class="cab"><b>N° ' + p.id + '</b><span class="est ' + p.estado + '">' + ETQ[p.estado] + '</span><span class="ayuda" style="margin:0">' + f + '</span><span class="total">' + plata(p.total) + '</span></div>' +
+    return '<div class="ped' + (p.id === pedidoTocado ? ' tocado' : '') + '" id="pedido-' + p.id + '"><div class="cab"><b>N° ' + p.id + '</b><span class="est ' + p.estado + '">' + ETQ[p.estado] + '</span><span class="ayuda" style="margin:0">' + f + '</span><span class="total">' + plata(p.total) + '</span></div>' +
       '<ul class="conf">' + p.items.map(itemPedido).join('') + '</ul>' +
       '<div class="meta"><b style="color:var(--ink)">' + esc(p.nombre) + '</b>' + (tel ? ' · <a target="_blank" rel="noopener" href="' + linkWa(tel, '¡Hola ' + p.nombre.split(' ')[0] + '! Te escribo de lo necesito. por tu pedido N° ' + p.id + '.') + '">WhatsApp ' + esc(p.celular) + '</a>' : ' · te escribe por WhatsApp') + '<br>' +
       (p.entrega === 'envio' ? 'Envío a ' + esc(p.direccion) : 'Retira') + ' · ' + esc(PAGO[p.pago] || p.pago_detalle || 'Tarjeta') +
@@ -371,10 +381,106 @@ function pintarPedidos() {
       (p.mp_estado && p.mp_estado !== 'approved' ? ' · Mercado Pago: ' + esc(p.mp_estado) : '') +
       (p.notas ? '<br>Nota: ' + esc(p.notas) : '') + '</div>' +
       (p.estado === 'pagado' ? '' : p.pago === 'transferencia' && p.estado === 'pendiente' ? '<div class="ayuda">Confirmalo cuando te llegue la transferencia.</div>' : '') +
-      (p.estado === 'pendiente' && !p.celular ? '<div class="ayuda">' + (pedidoVencido(p, C || CONTENIDO_BASE) ? 'No se confirmó a tiempo: los productos volvieron a la venta. Si te llegó el WhatsApp, todavía podés confirmarlo si queda stock.' : 'Confirmalo cuando te llegue el WhatsApp. Si no, los productos se liberan solos.') + '</div>' : '') +
+      (p.estado === 'pendiente' && !p.celular ? '<div class="ayuda">' + 'Queda apartado para esta persona hasta que lo <b>confirmes</b> o lo <b>canceles</b>. Si no te llegó el WhatsApp, cancelalo así vuelve a la venta.' + '</div>' : '') +
       '<div class="ctrl">' + b + '</div></div>';
   }).join('') : '<div class="vacio">' + (filtroPed === 'atender' ? 'No hay pedidos para atender. 🙌' : 'No hay pedidos acá.') + '</div>';
 }
+// ---------- avisos de pedidos ----------
+// Sonido con el panel abierto. El navegador recién deja sonar después de que tocan la página una vez.
+var ultimoPedido = null, audio = null;
+document.addEventListener('pointerdown', function () {
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch (e) {}
+});
+function sonar() {
+  if (!audio || audio.state !== 'running') return;
+  [[880, 0], [1175, .18], [1568, .36]].forEach(function (n) {
+    var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + n[1];
+    o.frequency.value = n[0]; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .45);
+  });
+}
+function sonarSiHayNuevo() {
+  var m = PEDIDOS.filter(function (p) { return p.estado === 'pendiente' || p.estado === 'pagado'; }).reduce(function (a, p) { return Math.max(a, p.id); }, 0);
+  if (ultimoPedido !== null && m > ultimoPedido) sonar();
+  ultimoPedido = Math.max(ultimoPedido || 0, m);
+}
+// Al tocar el aviso se abre el panel en ese pedido (panel.html#pedido-1005)
+var pedidoTocado = null, irA = +((location.hash.match(/^#pedido-(\d+)$/) || [])[1] || 0);
+function irAlPedido() {
+  var id = irA, p = id && PEDIDOS.filter(function (x) { return x.id === id; })[0];
+  if (!p) return;
+  irA = 0; pedidoTocado = id; filtroPed = paraAtender(p) ? 'atender' : 'todos'; $('sec-pedidos').open = true; pintarPedidos();
+  $('pedido-' + id).scrollIntoView({ block: 'center' });
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+var AVISOS_OK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+var ES_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var avisoMsj = null;   // [texto, esError]
+function pintarAvisos(activo) {
+  var h = '', si = false;
+  if (PRUEBA) h = '<b>Avisos en el celu:</b> en el panel real, desde acá se activa que llegue una notificación cuando entra un pedido.';
+  else if (!AVISOS_OK && ES_IOS) h = '<b>¿Querés que el iPhone te avise cuando entra un pedido?</b><ol><li>Abrí esta página en Safari.</li><li>Tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.</li><li>Entrá al panel desde el ícono nuevo y activá los avisos ahí.</li></ol>';
+  else if (!AVISOS_OK) h = 'Este navegador no permite avisos. En Android, abrí el panel con Chrome.';
+  else if (Notification.permission === 'denied') h = '<b>Los avisos están bloqueados en este equipo.</b> Permití las notificaciones de esta página en los ajustes del ' + (ES_IOS ? 'iPhone' : 'navegador') + ' y volvé a entrar.';
+  else if (activo) { si = true; h = '<b>Avisos activados en este equipo ✓</b><div class="ctrl"><button data-aviso="probar">Mandar uno de prueba</button><button data-aviso="baja">Desactivar</button></div>'; }
+  else h = '<b>¿Querés que este equipo te avise cuando entra un pedido?</b> Llega aunque tengas el panel cerrado.<div class="ctrl"><button class="btn2 ac" data-aviso="alta">Activar avisos</button></div>';
+  $('avisos').innerHTML = '<div class="avisos' + (si ? ' si' : '') + '">' + h + (avisoMsj ? '<div class="' + (avisoMsj[1] ? 'mal' : 'ayuda') + '">' + esc(avisoMsj[0]) + '</div>' : '') + '</div>';
+}
+function funcionAviso(d) {
+  d.t = CFG.TIENDA;
+  return sb.auth.getSession().then(function (r) {
+    if (!r.data.session) throw new Error('Se cerró la sesión. Volvé a entrar.');
+    return fetch(CFG.SB_URL + '/functions/v1/tienda-aviso', {
+      method: 'POST', headers: { apikey: CFG.SB_KEY, Authorization: 'Bearer ' + r.data.session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(d)
+    });
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j; });
+  });
+}
+function suscripcion() { return navigator.serviceWorker.getRegistration('panel.html').then(function (g) { return g ? g.pushManager.getSubscription() : null; }); }
+function altaAviso(s) {
+  var j = s.toJSON();
+  return sb.rpc('tienda_aviso_alta', { t: CFG.TIENDA, e: j.endpoint, clave: j.keys.p256dh, secreto: j.keys.auth }).then(function (r) { if (r.error) throw r.error; });
+}
+function iniciarAvisos() {
+  if (PRUEBA || !AVISOS_OK) { pintarAvisos(false); return; }
+  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.pedido) { irA = e.data.pedido; cargarPedidos(); } });
+  suscripcion().then(function (s) {
+    if (!s || Notification.permission !== 'granted') { pintarAvisos(false); return; }
+    return altaAviso(s).then(function () { pintarAvisos(true); });   // se vuelve a anotar en cada entrada, por si cambió
+  }).catch(function () { avisoMsj = ['No se pudo revisar si los avisos están activados. Recargá la página.', true]; pintarAvisos(false); });
+}
+function activarAvisos() {
+  return Notification.requestPermission().then(function (p) {   // tiene que ser lo primero después del toque (iPhone)
+    if (p !== 'granted') throw new Error('Para que lleguen los avisos hay que tocar "Permitir".');
+    return Promise.all([navigator.serviceWorker.register('sw.js', { scope: 'panel.html' }), funcionAviso({ accion: 'clave' })]);
+  }).then(function (r) {
+    var g = r[0], b = atob(r[1].publica.replace(/-/g, '+').replace(/_/g, '/')), k = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) k[i] = b.charCodeAt(i);
+    return activo(g).then(function () { return g.pushManager.getSubscription(); }).then(function (s) { return s || g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }); });
+  }).then(altaAviso);
+}
+function activo(g) {
+  var w = g.installing || g.waiting;
+  if (g.active || !w) return Promise.resolve();
+  return new Promise(function (ok, mal) { w.addEventListener('statechange', function () { if (w.state === 'activated') ok(); if (w.state === 'redundant') mal(new Error('No se pudo activar. Probá de nuevo.')); }); });
+}
+function bajaAviso() {
+  if (PRUEBA || !AVISOS_OK) return Promise.resolve();
+  return suscripcion().then(function (s) {
+    if (!s) return;
+    return Promise.resolve(sb.rpc('tienda_aviso_baja', { t: CFG.TIENDA, e: s.endpoint })).then(function () { return s.unsubscribe(); });
+  });
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-aviso]'); if (!b) return;
+  var q = b.dataset.aviso, h; b.disabled = true; avisoMsj = null;
+  if (q === 'alta') h = activarAvisos().then(function () { avisoMsj = ['Listo. Mandá uno de prueba para ver que llegue.']; return true; });
+  else if (q === 'baja') h = bajaAviso().then(function () { return false; });
+  else h = suscripcion().then(function (s) { return funcionAviso({ accion: 'probar', endpoint: s ? s.endpoint : '' }); }).then(function () { avisoMsj = ['Enviado. Tiene que llegar en unos segundos.']; return true; });
+  h.catch(function (err) { avisoMsj = [err.message || String(err), true]; return q !== 'alta'; }).then(pintarAvisos);
+});
+
 function cambiarEstado(id, nuevo) {
   var p = PEDIDOS.filter(function (x) { return x.id === id; })[0];
   var pregunta = nuevo === 'cancelado' ? (p.estado === 'pagado' ? '¿Cancelar el pedido N° ' + id + '? Ya está pagado con tarjeta: la devolución de la plata la hacés desde tu Mercado Pago.' : '¿Cancelar el pedido N° ' + id + '? Los productos vuelven a estar disponibles.') : null;
@@ -647,7 +753,7 @@ function mostrarPanel() {
   estado('Cargando…');
   Promise.all([leerContenido(), PANEL_API.stock(sb)]).then(function (r) { C = r[0]; STOCK = r[1]; pintarTodo(); pintarPedidos(); estado('Sin cambios'); })
     .catch(function (err) { estado('No se pudo cargar la tienda: ' + (err.message || err), true); });
-  cargarPedidos();
+  cargarPedidos(); iniciarAvisos();
   setInterval(function () { if (!document.hidden) { cargarPedidos(); if (!sucio) cargarStock(); } }, PRUEBA ? 4000 : 30000);
 }
 function entrar(e) {
@@ -674,7 +780,8 @@ function salir() {
   if (sucio && !confirm('Tenés cambios sin guardar. ¿Salir igual?')) return;
   sucio = false;
   if (PRUEBA) { location.href = 'index.html?prueba'; return; }
-  sb.auth.signOut().then(function () { location.reload(); });
+  // al salir, este equipo deja de recibir avisos
+  bajaAviso().catch(function () {}).then(function () { return sb.auth.signOut(); }).then(function () { location.reload(); });
 }
 
 $('ver').href = 'index.html' + (PRUEBA ? '?prueba' : '');

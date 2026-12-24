@@ -97,11 +97,6 @@ create or replace function public.tienda_descuento(c jsonb, cat text) returns nu
     and (jsonb_array_length(coalesce(p->'cats', '[]'::jsonb)) = 0 or (p->'cats') ? cat);
 $$;
 
--- Minutos que se guarda el carrito. Un pedido por WhatsApp (sin celular) aparta ese mismo tiempo: si no se confirma, se libera.
-create or replace function public.tienda_minutos(t text) returns int language sql stable as $$
-  select greatest(5, least(120, coalesce(nullif(public.tienda_num((select contenido->>'reservaMin' from public.tienda_sitios where id = t)), 0), 20)::int));
-$$;
-
 -- ---------- lo que está ocupado (stock, carritos de otros, pedidos sin cerrar) ----------
 create or replace function public.tienda_ocupado(t text, s text) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -115,7 +110,7 @@ begin
           union all
           select i->>'id', (i->>'cant')::int from tienda_pedidos p, jsonb_array_elements(p.items) i
            where p.tienda_id = t and not p.stock_descontado
-             and ((p.estado = 'pendiente' and (coalesce(p.celular, '') <> '' or p.creado > now() - make_interval(mins => public.tienda_minutos(t)))) or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))
+             and (p.estado = 'pendiente' or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))
         ) x group by producto) y), '{}'::jsonb),
     'mio', coalesce((select jsonb_object_agg(producto, jsonb_build_object('cant', cant, 'vence', vence))
                        from tienda_reservas where tienda_id = t and sesion = s), '{}'::jsonb),
@@ -145,7 +140,7 @@ begin
   select coalesce(sum(r.cant), 0) into ot from tienda_reservas r where r.tienda_id = t and r.producto = pid and r.sesion <> s;
   ot := ot + coalesce((select sum((i->>'cant')::int) from tienda_pedidos p, jsonb_array_elements(p.items) i
            where p.tienda_id = t and i->>'id' = pid and not p.stock_descontado
-             and ((p.estado = 'pendiente' and (coalesce(p.celular, '') <> '' or p.creado > now() - make_interval(mins => public.tienda_minutos(t)))) or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))), 0);
+             and (p.estado = 'pendiente' or (p.estado = 'esperando_pago' and p.creado > now() - interval '30 minutes'))), 0);
   n := greatest(0, least(cantidad, st - ot));
   v := now() + make_interval(mins => mins);
   if n = 0 then

@@ -217,9 +217,9 @@ footer a{color:var(--sub)}
 <div class="modal" id="mFicha" hidden onclick="if(event.target===this)cerrarFicha()"><div class="caja ficha" id="ficha"></div></div>
 <div class="modal" id="mListo" hidden><div class="caja" style="padding:26px 24px;text-align:center" id="listo"></div></div>
 
-<script src="config.js?v=5"></script>
-<script src="contenido.js?v=5"></script>
-<script src="datos.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="contenido.js?v=6"></script>
+<script src="datos.js?v=6"></script>
 <script>
 var C = null, OC = { stock: {}, otros: {}, mio: {} }, desfase = 0, cat = 'Todo', sec = 'Todo', busca = '', PED = null;
 function $(id) { return document.getElementById(id); }
@@ -438,12 +438,12 @@ function mostrarListo(p) {
   if (transf) {
     h += C.pagos.alias ? '<p style="margin:14px 0 0">Transferí a:</p><div class="alias">' + esc(C.pagos.alias) +
       '<small>Alias' + (C.pagos.titular ? ' · titular ' + esc(C.pagos.titular) : '') + '</small></div>' : '<p style="margin:14px 0 0">Te pasamos el alias por WhatsApp.</p>';
-    h += '<p style="font-size:14px;color:var(--sub);margin:0 0 12px">' + (wa ? 'Tocá enviar en el WhatsApp que se abrió y después mandanos el comprobante. Si no lo mandás, en ' + (num(C.reservaMin) || 20) + ' minutos los productos vuelven a la venta.' : 'Te escribimos para coordinar.') + '</p>';
+    h += '<p style="font-size:14px;color:var(--sub);margin:0 0 12px">' + (wa ? 'Tocá enviar en el WhatsApp que se abrió y después mandanos el comprobante. Te guardamos los productos hasta que te respondamos.' : 'Te escribimos para coordinar.') + '</p>';
     if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Quiero hacer este pedido:')) + '">Abrir WhatsApp de nuevo</a>';
   } else if (pagado) {
     h += '<p style="color:var(--sub)">' + (p.entrega === 'envio' ? 'Te avisamos por WhatsApp cuando despachemos tu pedido.' : 'Te avisamos por WhatsApp cuando esté listo para retirar.') + '</p>';
   } else {
-    h += '<p style="color:var(--sub)">' + (wa ? 'Tocá enviar en el WhatsApp que se abrió: con ese mensaje nos llega tu pedido. Si no lo mandás, en ' + (num(C.reservaMin) || 20) + ' minutos los productos vuelven a la venta.' : 'Te escribimos para coordinar ' + (p.entrega === 'envio' ? 'el envío.' : 'el retiro.')) + '</p>';
+    h += '<p style="color:var(--sub)">' + (wa ? 'Tocá enviar en el WhatsApp que se abrió: con ese mensaje nos llega tu pedido. Te guardamos los productos hasta que te respondamos.' : 'Te escribimos para coordinar ' + (p.entrega === 'envio' ? 'el envío.' : 'el retiro.')) + '</p>';
     if (wa) h += '<a class="enviar" target="_blank" rel="noopener" href="' + linkWa(wa, textoPedido(p, '¡Hola! Quiero hacer este pedido:')) + '">Abrir WhatsApp de nuevo</a>';
   }
   h += '<button class="enviar gris" onclick="$(\'mListo\').hidden=true">Seguir mirando</button>';

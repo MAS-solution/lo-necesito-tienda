@@ -120,25 +120,20 @@ function dbLocal() {
   return d;
 }
 function dbGuardar(d) { localStorage.setItem(CLAVE_DB, JSON.stringify(d)); }
-// Un pedido por WhatsApp (sin celular) aparta los productos los mismos minutos que el carrito:
-// si no llega el mensaje, nadie lo confirma y se libera solo. Al confirmarlo se descuenta el stock.
-function pedidoVencido(p, c) {
-  var min = Math.max(5, Math.min(120, num(c.reservaMin) || 20));
-  return p.estado === 'pendiente' && !p.celular && Date.now() - new Date(p.creado).getTime() >= min * 60000;
-}
-function contenidoLocal() { var g = null; try { g = JSON.parse(localStorage.getItem(CLAVE_PRUEBA) || 'null'); } catch (e) {} return fusionar(copiar(CONTENIDO_BASE), g); }
-function ocupaStock(p, c) {
-  return !p.stock_descontado && ((p.estado === 'pendiente' && !pedidoVencido(p, c)) || (p.estado === 'esperando_pago' && Date.now() - new Date(p.creado).getTime() < 30 * 60000));
+// Un pedido hecho aparta los productos hasta que Leysa lo confirma (ahí baja el stock) o lo cancela.
+// Los minutos de reservaMin son solo para el carrito.
+function ocupaStock(p) {
+  return !p.stock_descontado && (p.estado === 'pendiente' || (p.estado === 'esperando_pago' && Date.now() - new Date(p.creado).getTime() < 30 * 60000));
 }
 function ocupadoLocal(d, s) {
-  var ahora = Date.now(), otros = {}, mio = {}, c = contenidoLocal();
+  var ahora = Date.now(), otros = {}, mio = {};
   d.reservas = d.reservas.filter(function (x) { return new Date(x.vence).getTime() > ahora; });
   d.reservas.forEach(function (x) {
     if (x.s === s) mio[x.p] = { cant: x.cant, vence: x.vence };
     else otros[x.p] = (otros[x.p] || 0) + x.cant;
   });
   d.pedidos.forEach(function (p) {
-    if (ocupaStock(p, c)) p.items.forEach(function (i) { otros[i.id] = (otros[i.id] || 0) + i.cant; });
+    if (ocupaStock(p)) p.items.forEach(function (i) { otros[i.id] = (otros[i.id] || 0) + i.cant; });
   });
   return { stock: copiar(d.stock), otros: otros, mio: mio, ahora: new Date().toISOString() };
 }
